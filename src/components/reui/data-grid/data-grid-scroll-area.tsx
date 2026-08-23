@@ -1,10 +1,10 @@
 "use client"
 
+import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { PointerEvent, ReactNode } from "react"
-import { useDataGrid } from "@/components/reui/data-grid/data-grid"
-import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
 
+import { useDataGrid } from "@/components/reui/data-grid/data-grid"
 import { cn } from "@/lib/utils"
 
 const MIN_THUMB_SIZE = 24
@@ -42,10 +42,7 @@ type ObservedElements = {
   tableViewport: HTMLElement | null
 }
 
-type DataGridScrollAreaProps = Omit<
-  ScrollAreaPrimitive.Root.Props,
-  "children"
-> & {
+type DataGridScrollAreaProps = Omit<ScrollAreaPrimitive.Root.Props, "children"> & {
   children: ReactNode
   orientation?: DataGridScrollAreaOrientation
 }
@@ -66,22 +63,10 @@ function areMetricsEqual(next: ScrollbarMetrics, prev: ScrollbarMetrics) {
 }
 
 function applyMetrics(element: HTMLElement, metrics: ScrollbarMetrics) {
-  element.style.setProperty(
-    "--data-grid-scrollbar-header-height",
-    `${metrics.headerHeight}px`
-  )
-  element.style.setProperty(
-    "--data-grid-scrollbar-thumb-height",
-    `${metrics.thumbHeight}px`
-  )
-  element.style.setProperty(
-    "--data-grid-scrollbar-thumb-top",
-    `${metrics.thumbTop}px`
-  )
-  element.style.setProperty(
-    "--data-grid-scrollbar-track-height",
-    `${metrics.trackHeight}px`
-  )
+  element.style.setProperty("--data-grid-scrollbar-header-height", `${metrics.headerHeight}px`)
+  element.style.setProperty("--data-grid-scrollbar-thumb-height", `${metrics.thumbHeight}px`)
+  element.style.setProperty("--data-grid-scrollbar-thumb-top", `${metrics.thumbTop}px`)
+  element.style.setProperty("--data-grid-scrollbar-track-height", `${metrics.trackHeight}px`)
 }
 
 function DataGridScrollArea({
@@ -109,15 +94,13 @@ function DataGridScrollArea({
 
   const showHorizontal = orientation !== "vertical"
   const showVertical = orientation !== "horizontal"
-  const usesCustomVerticalScrollbar =
-    showVertical && !!dataGridProps.tableLayout?.headerSticky
+  const usesCustomVerticalScrollbar = showVertical && !!dataGridProps.tableLayout?.headerSticky
   // Pinned columns are sticky and never scroll, so the horizontal scrollbar
   // track is inset to span only the scrollable center region between them.
   const isColumnsPinnable = !!dataGridProps.tableLayout?.columnsPinnable
   const scrollbarInsetStart = isColumnsPinnable ? table.getStartTotalSize() : 0
   const scrollbarInsetEnd = isColumnsPinnable ? table.getEndTotalSize() : 0
-  const [hasCustomVerticalOverflow, setHasCustomVerticalOverflow] =
-    useState(false)
+  const [hasCustomVerticalOverflow, setHasCustomVerticalOverflow] = useState(false)
 
   const clearDragState = useCallback(() => {
     dragRef.current = null
@@ -158,15 +141,11 @@ function DataGridScrollArea({
     const viewportWidth = viewport.clientWidth
     const scrollHeight = viewport.scrollHeight
     const scrollWidth = viewport.scrollWidth
-    const hasHorizontalOverflow =
-      showHorizontal && scrollWidth > viewportWidth + 0.5
+    const hasHorizontalOverflow = showHorizontal && scrollWidth > viewportWidth + 0.5
     const horizontalScrollbarSize = hasHorizontalOverflow
       ? horizontalScrollbar?.offsetHeight || FALLBACK_SCROLLBAR_SIZE
       : 0
-    const trackHeight = Math.max(
-      0,
-      viewportHeight - headerHeight - horizontalScrollbarSize
-    )
+    const trackHeight = Math.max(0, viewportHeight - headerHeight - horizontalScrollbarSize)
     const maxScroll = Math.max(0, scrollHeight - viewportHeight)
 
     let nextMetrics: ScrollbarMetrics
@@ -181,18 +160,14 @@ function DataGridScrollArea({
         trackHeight,
       }
     } else {
-      const bodyContentHeight = Math.max(
-        trackHeight,
-        scrollHeight - headerHeight
-      )
+      const bodyContentHeight = Math.max(trackHeight, scrollHeight - headerHeight)
       const thumbHeight = clamp(
         trackHeight * (trackHeight / bodyContentHeight),
         MIN_THUMB_SIZE,
         trackHeight
       )
       const maxThumbTop = Math.max(0, trackHeight - thumbHeight)
-      const thumbTop =
-        maxThumbTop > 0 ? (viewport.scrollTop / maxScroll) * maxThumbTop : 0
+      const thumbTop = maxThumbTop > 0 ? (viewport.scrollTop / maxScroll) * maxThumbTop : 0
 
       nextMetrics = {
         hasVerticalOverflow: true,
@@ -215,9 +190,7 @@ function DataGridScrollArea({
     }
 
     setHasCustomVerticalOverflow((prev) =>
-      prev === nextMetrics.hasVerticalOverflow
-        ? prev
-        : nextMetrics.hasVerticalOverflow
+      prev === nextMetrics.hasVerticalOverflow ? prev : nextMetrics.hasVerticalOverflow
     )
   }, [resetMetrics, showHorizontal, usesCustomVerticalScrollbar])
 
@@ -239,10 +212,7 @@ function DataGridScrollArea({
       frame = window.requestAnimationFrame(syncCustomVerticalScrollbar)
     }
 
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(scheduleSync)
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleSync)
     const observed = new Set<HTMLElement>()
 
     const observeElement = (element: HTMLElement | null) => {
@@ -260,9 +230,7 @@ function DataGridScrollArea({
         horizontalScrollbar: container.querySelector(
           '[data-slot="data-grid-scrollbar"][data-orientation="horizontal"]'
         ) as HTMLElement | null,
-        table: container.querySelector(
-          '[data-slot="data-grid-table"]'
-        ) as HTMLElement | null,
+        table: container.querySelector('[data-slot="data-grid-table"]') as HTMLElement | null,
         tableViewport: container.querySelector(
           '[data-slot="data-grid-table-viewport"]'
         ) as HTMLElement | null,
@@ -272,9 +240,7 @@ function DataGridScrollArea({
       observeElement(observedElementsRef.current.table)
       observeElement(observedElementsRef.current.tableViewport)
 
-      return !!(
-        observedElementsRef.current.header && observedElementsRef.current.table
-      )
+      return !!(observedElementsRef.current.header && observedElementsRef.current.table)
     }
 
     observeElement(viewport)
@@ -305,12 +271,7 @@ function DataGridScrollArea({
       viewport.removeEventListener("scroll", scheduleSync)
       clearDragState()
     }
-  }, [
-    clearDragState,
-    resetMetrics,
-    syncCustomVerticalScrollbar,
-    usesCustomVerticalScrollbar,
-  ])
+  }, [clearDragState, resetMetrics, syncCustomVerticalScrollbar, usesCustomVerticalScrollbar])
 
   const scrollToThumbOffset = (nextThumbTop: number) => {
     const viewport = viewportRef.current
@@ -364,8 +325,7 @@ function DataGridScrollArea({
     if (maxThumbTop === 0 || maxScroll === 0) return
 
     const deltaY = event.clientY - dragState.startY
-    const nextScrollTop =
-      dragState.startScrollTop + (deltaY / maxThumbTop) * maxScroll
+    const nextScrollTop = dragState.startScrollTop + (deltaY / maxThumbTop) * maxScroll
 
     viewport.scrollTop = clamp(nextScrollTop, 0, maxScroll)
   }
@@ -459,7 +419,7 @@ function DataGridScrollArea({
           >
             <div
               className={cn(
-                "bg-border absolute end-px w-2",
+                "absolute end-px w-2 bg-border",
                 "top-(--data-grid-scrollbar-thumb-top) h-(--data-grid-scrollbar-thumb-height)",
                 "rounded-full"
               )}

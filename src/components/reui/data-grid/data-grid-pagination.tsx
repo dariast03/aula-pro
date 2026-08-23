@@ -1,7 +1,7 @@
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import type { JSX, ReactNode } from "react"
-import { useDataGrid } from "@/components/reui/data-grid/data-grid"
 
-import { cn } from "@/lib/utils"
+import { useDataGrid } from "@/components/reui/data-grid/data-grid"
 import { Button } from "@/components/ui/button"
 import {
   Select,
@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 interface DataGridPaginationProps {
   sizes?: number[]
@@ -67,12 +67,8 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
   const paginationMoreLimit = mergedProps.moreLimit || 5
 
   // Determine the start and end of the pagination group
-  const currentGroupStart =
-    Math.floor(pageIndex / paginationMoreLimit) * paginationMoreLimit
-  const currentGroupEnd = Math.min(
-    currentGroupStart + paginationMoreLimit,
-    pageCount
-  )
+  const currentGroupStart = Math.floor(pageIndex / paginationMoreLimit) * paginationMoreLimit
+  const currentGroupEnd = Math.min(currentGroupStart + paginationMoreLimit, pageCount)
 
   // Render page buttons based on the current group
   const renderPageButtons = () => {
@@ -146,9 +142,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
           mergedProps.sizesSkeleton
         ) : (
           <>
-            <div className="text-muted-foreground text-sm">
-              {mergedProps.rowsPerPageLabel}
-            </div>
+            <div className="text-sm text-muted-foreground">{mergedProps.rowsPerPageLabel}</div>
             <Select
               value={`${pageSize}`}
               onValueChange={(value) => {
@@ -179,7 +173,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
           mergedProps.infoSkeleton
         ) : (
           <>
-            <div className="text-muted-foreground order-2 text-sm text-nowrap sm:order-1">
+            <div className="order-2 text-sm text-nowrap text-muted-foreground sm:order-1">
               {paginationInfo}
             </div>
             {pageCount > 1 && (
@@ -191,9 +185,7 @@ function DataGridPagination(props: DataGridPaginationProps): JSX.Element {
                   onClick={() => table.previousPage()}
                   disabled={!table.getCanPreviousPage()}
                 >
-                  <span className="sr-only">
-                    {mergedProps.previousPageLabel}
-                  </span>
+                  <span className="sr-only">{mergedProps.previousPageLabel}</span>
                   <ChevronLeftIcon className="size-4" />
                 </Button>
 

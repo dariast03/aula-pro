@@ -1,10 +1,10 @@
 "use client"
 
+import { GlobeIcon } from "lucide-react"
 import { createContext, useContext, useMemo, useState } from "react"
 import * as BasePhoneInput from "react-phone-number-input"
 import flags from "react-phone-number-input/flags"
 
-import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
   Combobox,
@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/combobox"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { GlobeIcon } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 type PhoneInputSize = "sm" | "default" | "lg"
 
@@ -33,10 +33,7 @@ const PhoneInputContext = createContext<{
   scrollAreaClassName: undefined,
 })
 
-type PhoneInputProps = Omit<
-  React.ComponentProps<"input">,
-  "onChange" | "value" | "ref"
-> &
+type PhoneInputProps = Omit<React.ComponentProps<"input">, "onChange" | "value" | "ref"> &
   Omit<
     BasePhoneInput.Props<typeof BasePhoneInput.default>,
     "onChange" | "variant" | "popupClassName" | "scrollAreaClassName"
@@ -80,20 +77,15 @@ function PhoneInput({
   )
 }
 
-function InputComponent({
-  className,
-  ...props
-}: React.ComponentProps<typeof Input>) {
+function InputComponent({ className, ...props }: React.ComponentProps<typeof Input>) {
   const { variant } = useContext(PhoneInputContext)
 
   return (
     <Input
       className={cn(
         "ring-none! rounded-s-none outline-none! focus:z-1",
-        variant === "sm" &&
-          "h-7",
-        variant === "lg" &&
-          "h-9",
+        variant === "sm" && "h-7",
+        variant === "lg" && "h-9",
         className
       )}
       {...props}
@@ -142,7 +134,7 @@ function CountrySelect({
             variant="outline"
             size={variant}
             className={cn(
-              "rounded-s-3xl rounded-e-none flex gap-1 border-e-0 px-2.5 py-0 leading-none hover:bg-transparent focus:z-10 data-pressed:bg-transparent",
+              "flex gap-1 rounded-s-3xl rounded-e-none border-e-0 px-2.5 py-0 leading-none hover:bg-transparent focus:z-10 data-pressed:bg-transparent",
               disabled && "opacity-50"
             )}
             disabled={disabled}
@@ -150,30 +142,22 @@ function CountrySelect({
             <span className="sr-only">
               <ComboboxValue />
             </span>
-            <FlagComponent
-              country={selectedCountry}
-              countryName={selectedCountry}
-            />
+            <FlagComponent country={selectedCountry} countryName={selectedCountry} />
           </Button>
         }
       />
       <ComboboxContent
-        className={cn(
-          "w-xs *:data-[slot=input-group]:bg-transparent",
-          popupClassName
-        )}
+        className={cn("w-xs *:data-[slot=input-group]:bg-transparent", popupClassName)}
       >
         <ComboboxInput
           placeholder="e.g. United States"
           value={searchValue}
           onChange={(e) => setSearchValue(e.target.value)}
           showTrigger={false}
-          className="border-input focus-visible:border-border rounded-none border-0 px-0 py-2.5 shadow-none ring-0! outline-none! focus-visible:ring-0 focus-visible:ring-offset-0"
+          className="rounded-none border-0 border-input px-0 py-2.5 shadow-none ring-0! outline-none! focus-visible:border-border focus-visible:ring-0 focus-visible:ring-offset-0"
         />
         <ComboboxSeparator />
-        <ComboboxEmpty className="px-4 py-2.5 text-sm">
-          No country found.
-        </ComboboxEmpty>
+        <ComboboxEmpty className="px-4 py-2.5 text-sm">No country found.</ComboboxEmpty>
         <ComboboxList>
           <div className="relative flex max-h-full">
             <div className="flex max-h-[min(var(--available-height),24rem)] w-full scroll-pt-2 scroll-pb-2 flex-col overscroll-contain">
@@ -185,12 +169,9 @@ function CountrySelect({
                       value={item.value}
                       className="flex items-center gap-2"
                     >
-                      <FlagComponent
-                        country={item.value}
-                        countryName={item.label}
-                      />
+                      <FlagComponent country={item.value} countryName={item.label} />
                       <span className="flex-1 text-sm">{item.label}</span>
-                      <span className="text-foreground/50 text-sm">
+                      <span className="text-sm text-foreground/50">
                         {`+${BasePhoneInput.getCountryCallingCode(item.value)}`}
                       </span>
                     </ComboboxItem>
@@ -210,11 +191,7 @@ function FlagComponent({ country, countryName }: BasePhoneInput.FlagProps) {
 
   return (
     <span className="flex h-4 w-4 items-center justify-center [&_svg:not([class*='size-'])]:size-full! [&_svg:not([class*='size-'])]:rounded-[5px]">
-      {Flag ? (
-        <Flag title={countryName} />
-      ) : (
-        <GlobeIcon className="size-4 opacity-60" />
-      )}
+      {Flag ? <Flag title={countryName} /> : <GlobeIcon className="size-4 opacity-60" />}
     </span>
   )
 }

@@ -1,10 +1,10 @@
-import { createContext, useContext } from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import type { ItemInstance } from "@headless-tree/core"
+import { MinusIcon, PlusIcon, ChevronDownIcon } from "lucide-react"
+import { createContext, useContext } from "react"
 
 import { cn } from "@/lib/utils"
-import { MinusIcon, PlusIcon, ChevronDownIcon } from "lucide-react"
 
 type ToggleIconType = "chevron" | "plus-minus"
 
@@ -32,17 +32,9 @@ interface TreeProps extends React.HTMLAttributes<HTMLDivElement> {
   toggleIconType?: ToggleIconType
 }
 
-function Tree({
-  indent = 20,
-  tree,
-  className,
-  toggleIconType = "chevron",
-  ...props
-}: TreeProps) {
+function Tree({ indent = 20, tree, className, toggleIconType = "chevron", ...props }: TreeProps) {
   const containerProps =
-    tree && typeof tree.getContainerProps === "function"
-      ? tree.getContainerProps()
-      : {}
+    tree && typeof tree.getContainerProps === "function" ? tree.getContainerProps() : {}
   const mergedProps = { ...props, ...containerProps }
 
   // Extract style from mergedProps to merge with our custom styles
@@ -66,21 +58,12 @@ function Tree({
   )
 }
 
-interface TreeItemProps<T = any> extends Omit<
-  useRender.ComponentProps<"button">,
-  "indent"
-> {
+interface TreeItemProps<T = any> extends Omit<useRender.ComponentProps<"button">, "indent"> {
   item: ItemInstance<T>
   indent?: number
 }
 
-function TreeItem<T = any>({
-  item,
-  className,
-  render,
-  children,
-  ...props
-}: TreeItemProps<T>) {
+function TreeItem<T = any>({ item, className, render, children, ...props }: TreeItemProps<T>) {
   const parentContext = useTreeContext<T>()
   const { indent } = parentContext
 
@@ -103,26 +86,13 @@ function TreeItem<T = any>({
       "z-10 ps-(--tree-padding) outline-hidden select-none not-last:pb-0.5 focus:z-20 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     ),
-    "data-focus":
-      typeof item.isFocused === "function"
-        ? item.isFocused() || false
-        : undefined,
-    "data-folder":
-      typeof item.isFolder === "function"
-        ? item.isFolder() || false
-        : undefined,
-    "data-selected":
-      typeof item.isSelected === "function"
-        ? item.isSelected() || false
-        : undefined,
+    "data-focus": typeof item.isFocused === "function" ? item.isFocused() || false : undefined,
+    "data-folder": typeof item.isFolder === "function" ? item.isFolder() || false : undefined,
+    "data-selected": typeof item.isSelected === "function" ? item.isSelected() || false : undefined,
     "data-drag-target":
-      typeof item.isDragTarget === "function"
-        ? item.isDragTarget() || false
-        : undefined,
+      typeof item.isDragTarget === "function" ? item.isDragTarget() || false : undefined,
     "data-search-match":
-      typeof item.isMatchingSearch === "function"
-        ? item.isMatchingSearch() || false
-        : undefined,
+      typeof item.isMatchingSearch === "function" ? item.isMatchingSearch() || false : undefined,
     "aria-expanded": item.isExpanded(),
   }
 
@@ -137,9 +107,7 @@ function TreeItem<T = any>({
   )
 }
 
-interface TreeItemLabelProps<
-  T = any,
-> extends React.HTMLAttributes<HTMLSpanElement> {
+interface TreeItemLabelProps<T = any> extends React.HTMLAttributes<HTMLSpanElement> {
   item?: ItemInstance<T>
 }
 
@@ -161,7 +129,7 @@ function TreeItemLabel<T = any>({
     <span
       data-slot="tree-item-label"
       className={cn(
-        "in-focus-visible:ring-ring/50 bg-background hover:bg-accent in-data-[selected=true]:bg-accent in-data-[selected=true]:text-accent-foreground in-data-[drag-target=true]:bg-accent flex items-center gap-1 transition-colors not-in-data-[folder=true]:ps-7 in-focus-visible:ring-[3px] in-data-[search-match=true]:bg-blue-50! [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "flex items-center gap-1 bg-background transition-colors not-in-data-[folder=true]:ps-7 hover:bg-accent in-focus-visible:ring-[3px] in-focus-visible:ring-ring/50 in-data-[drag-target=true]:bg-accent in-data-[search-match=true]:bg-blue-50! in-data-[selected=true]:bg-accent in-data-[selected=true]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
         "rounded-2xl",
         "py-1.5",
         "px-2",
@@ -173,23 +141,27 @@ function TreeItemLabel<T = any>({
       {item.isFolder() &&
         (toggleIconType === "plus-minus" ? (
           item.isExpanded() ? (
-            <MinusIcon className="text-muted-foreground size-3.5" stroke="currentColor" strokeWidth="1" />
+            <MinusIcon
+              className="size-3.5 text-muted-foreground"
+              stroke="currentColor"
+              strokeWidth="1"
+            />
           ) : (
-            <PlusIcon className="text-muted-foreground size-3.5" stroke="currentColor" strokeWidth="1" />
+            <PlusIcon
+              className="size-3.5 text-muted-foreground"
+              stroke="currentColor"
+              strokeWidth="1"
+            />
           )
         ) : (
-          <ChevronDownIcon className="text-muted-foreground size-4 in-aria-[expanded=false]:-rotate-90" />
+          <ChevronDownIcon className="size-4 text-muted-foreground in-aria-[expanded=false]:-rotate-90" />
         ))}
-      {children ||
-        (typeof item.getItemName === "function" ? item.getItemName() : null)}
+      {children || (typeof item.getItemName === "function" ? item.getItemName() : null)}
     </span>
   )
 }
 
-function TreeDragLine({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+function TreeDragLine({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   const { tree } = useTreeContext()
 
   if (!tree || typeof tree.getDragLineStyle !== "function") {
@@ -204,7 +176,7 @@ function TreeDragLine({
     <div
       style={dragLine}
       className={cn(
-        "bg-primary before:bg-background before:border-primary absolute z-30 -mt-px h-0.5 w-[unset] before:absolute before:-top-[3px] before:left-0 before:size-2 before:border-2",
+        "absolute z-30 -mt-px h-0.5 w-[unset] bg-primary before:absolute before:-top-[3px] before:left-0 before:size-2 before:border-2 before:border-primary before:bg-background",
         "before:rounded-full",
         className
       )}

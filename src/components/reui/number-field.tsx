@@ -1,14 +1,14 @@
 "use client"
 
-import type { ReactNode } from "react"
-import { createContext, useContext, useId } from "react"
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field"
 import type { VariantProps } from "class-variance-authority"
 import { cva } from "class-variance-authority"
-
-import { cn } from "@/lib/utils"
-import { Label } from "@/components/ui/label"
 import { MinusIcon, PlusIcon } from "lucide-react"
+import type { ReactNode } from "react"
+import { createContext, useContext, useId } from "react"
+
+import { Label } from "@/components/ui/label"
+import { cn } from "@/lib/utils"
 
 const NumberFieldContext = createContext<{
   fieldId: string
@@ -16,7 +16,7 @@ const NumberFieldContext = createContext<{
 } | null>(null)
 
 const numberFieldGroupVariants = cva(
-  "relative flex w-full justify-between border border-input data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive focus-within:has-aria-invalid:border-destructive focus-within:has-aria-invalid:ring-destructive/20 dark:focus-within:has-aria-invalid:ring-destructive/40 rounded-3xl bg-transparent dark:bg-input/30 transition-colors focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-3",
+  "relative flex w-full justify-between rounded-3xl border border-input bg-transparent transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 focus-within:has-aria-invalid:border-destructive focus-within:has-aria-invalid:ring-destructive/20 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:focus-within:has-aria-invalid:ring-destructive/40 dark:aria-invalid:ring-destructive/40 data-disabled:pointer-events-none data-disabled:opacity-50",
   {
     variants: {
       size: {
@@ -32,14 +32,14 @@ const numberFieldGroupVariants = cva(
 )
 
 const numberFieldButtonVariants = cva(
-  "relative flex shrink-0 cursor-pointer items-center justify-center transition-colors pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 hover:bg-accent",
+  "relative flex shrink-0 cursor-pointer items-center justify-center transition-colors hover:bg-accent pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11",
   {
     variants: {
       size: {
-        sm: "px-1.5 ([class*='size-'])]:size-3.5 ([class*='size-'])]:size-3.5 [&_svg:not([class*='size-'])]:size-3.5 ([class*='size-'])]:size-3.5 ([class*='size-'])]:size-3 ([class*='size-'])]:size-3.5 ([class*='size-'])]:size-3.5",
+        sm: "([class*='size-'])]:size-3.5 ([class*='size-'])]:size-3.5 ([class*='size-'])]:size-3.5 ([class*='size-'])]:size-3 ([class*='size-'])]:size-3.5 ([class*='size-'])]:size-3.5 px-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         default:
-          "px-2 ([class*='size-'])]:size-4 ([class*='size-'])]:size-4 [&_svg:not([class*='size-'])]:size-4 ([class*='size-'])]:size-4 ([class*='size-'])]:size-3.5 ([class*='size-'])]:size-4 ([class*='size-'])]:size-3.5",
-        lg: "px-2.5 ([class*='size-'])]:size-4 ([class*='size-'])]:size-4 [&_svg:not([class*='size-'])]:size-4 ([class*='size-'])]:size-4 ([class*='size-'])]:size-3.5 ([class*='size-'])]:size-4 ([class*='size-'])]:size-3.5",
+          "([class*='size-'])]:size-4 ([class*='size-'])]:size-4 ([class*='size-'])]:size-4 ([class*='size-'])]:size-3.5 ([class*='size-'])]:size-4 ([class*='size-'])]:size-3.5 px-2 [&_svg:not([class*='size-'])]:size-4",
+        lg: "([class*='size-'])]:size-4 ([class*='size-'])]:size-4 ([class*='size-'])]:size-4 ([class*='size-'])]:size-3.5 ([class*='size-'])]:size-4 ([class*='size-'])]:size-3.5 px-2.5 [&_svg:not([class*='size-'])]:size-4",
       },
     },
     defaultVariants: {
@@ -69,8 +69,7 @@ function NumberField({
   className,
   size = "default",
   ...props
-}: NumberFieldPrimitive.Root.Props &
-  VariantProps<typeof numberFieldGroupVariants>) {
+}: NumberFieldPrimitive.Root.Props & VariantProps<typeof numberFieldGroupVariants>) {
   const generatedId = useId()
   const fieldId = id ?? generatedId
   const sizeValue = size ?? "default"
@@ -92,13 +91,10 @@ function NumberFieldGroup({
   className,
   size: sizeProp,
   ...props
-}: NumberFieldPrimitive.Group.Props &
-  Partial<VariantProps<typeof numberFieldGroupVariants>>) {
+}: NumberFieldPrimitive.Group.Props & Partial<VariantProps<typeof numberFieldGroupVariants>>) {
   const context = useContext(NumberFieldContext)
   if (!context) {
-    throw new Error(
-      "NumberFieldGroup must be used within a NumberField component."
-    )
+    throw new Error("NumberFieldGroup must be used within a NumberField component.")
   }
   const size = sizeProp ?? context.size
 
@@ -122,26 +118,17 @@ function NumberFieldDecrement({
   }) {
   const context = useContext(NumberFieldContext)
   if (!context) {
-    throw new Error(
-      "NumberFieldDecrement must be used within a NumberField component."
-    )
+    throw new Error("NumberFieldDecrement must be used within a NumberField component.")
   }
   const size = sizeProp ?? context.size
 
   return (
     <NumberFieldPrimitive.Decrement
-      className={cn(
-        numberFieldButtonVariants({ size }),
-        "rounded-s-3xl border-e-0",
-        className
-      )}
+      className={cn(numberFieldButtonVariants({ size }), "rounded-s-3xl border-e-0", className)}
       data-slot="number-field-decrement"
       {...props}
     >
-      {children ?? (
-        <MinusIcon
-        />
-      )}
+      {children ?? <MinusIcon />}
     </NumberFieldPrimitive.Decrement>
   )
 }
@@ -157,26 +144,17 @@ function NumberFieldIncrement({
   }) {
   const context = useContext(NumberFieldContext)
   if (!context) {
-    throw new Error(
-      "NumberFieldIncrement must be used within a NumberField component."
-    )
+    throw new Error("NumberFieldIncrement must be used within a NumberField component.")
   }
   const size = sizeProp ?? context.size
 
   return (
     <NumberFieldPrimitive.Increment
-      className={cn(
-        numberFieldButtonVariants({ size }),
-        "rounded-e-3xl border-s-0",
-        className
-      )}
+      className={cn(numberFieldButtonVariants({ size }), "rounded-e-3xl border-s-0", className)}
       data-slot="number-field-increment"
       {...props}
     >
-      {children ?? (
-        <PlusIcon
-        />
-      )}
+      {children ?? <PlusIcon />}
     </NumberFieldPrimitive.Increment>
   )
 }
@@ -185,13 +163,10 @@ function NumberFieldInput({
   className,
   size: sizeProp,
   ...props
-}: NumberFieldPrimitive.Input.Props &
-  Partial<VariantProps<typeof numberFieldInputVariants>>) {
+}: NumberFieldPrimitive.Input.Props & Partial<VariantProps<typeof numberFieldInputVariants>>) {
   const context = useContext(NumberFieldContext)
   if (!context) {
-    throw new Error(
-      "NumberFieldInput must be used within a NumberField component."
-    )
+    throw new Error("NumberFieldInput must be used within a NumberField component.")
   }
   const size = sizeProp ?? context.size
 

@@ -1,3 +1,5 @@
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import type { HTMLAttributes, ReactElement } from "react"
 import {
   Children,
@@ -10,8 +12,6 @@ import {
   useRef,
   useState,
 } from "react"
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
 
 import { cn } from "@/lib/utils"
 
@@ -47,9 +47,7 @@ interface StepItemContextValue {
 }
 
 const StepperContext = createContext<StepperContextValue | undefined>(undefined)
-const StepItemContext = createContext<StepItemContextValue | undefined>(
-  undefined
-)
+const StepItemContext = createContext<StepItemContextValue | undefined>(undefined)
 
 function useStepper() {
   const ctx = useContext(StepperContext)
@@ -113,8 +111,7 @@ function Stepper({
   const focusTrigger = (idx: number) => {
     if (triggerNodes[idx]) triggerNodes[idx].focus()
   }
-  const focusNext = (currentIdx: number) =>
-    focusTrigger((currentIdx + 1) % triggerNodes.length)
+  const focusNext = (currentIdx: number) => focusTrigger((currentIdx + 1) % triggerNodes.length)
   const focusPrev = (currentIdx: number) =>
     focusTrigger((currentIdx - 1 + triggerNodes.length) % triggerNodes.length)
   const focusFirst = () => focusTrigger(0)
@@ -139,14 +136,7 @@ function Stepper({
       triggerNodes,
       indicators,
     }),
-    [
-      currentStep,
-      handleSetActiveStep,
-      children,
-      orientation,
-      registerTrigger,
-      triggerNodes,
-    ]
+    [currentStep, handleSetActiveStep, children, orientation, registerTrigger, triggerNodes]
   )
 
   return (
@@ -184,18 +174,12 @@ function StepperItem({
   const { activeStep } = useStepper()
 
   const state: StepState =
-    completed || step < activeStep
-      ? "completed"
-      : activeStep === step
-        ? "active"
-        : "inactive"
+    completed || step < activeStep ? "completed" : activeStep === step ? "active" : "inactive"
 
   const isLoading = loading && step === activeStep
 
   return (
-    <StepItemContext.Provider
-      value={{ step, state, isDisabled: disabled, isLoading }}
-    >
+    <StepItemContext.Provider value={{ step, state, isDisabled: disabled, isLoading }}>
       <div
         data-slot="stepper-item"
         className={cn(
@@ -214,13 +198,7 @@ function StepperItem({
 
 type StepperTriggerProps = useRender.ComponentProps<"button">
 
-function StepperTrigger({
-  className,
-  children,
-  tabIndex,
-  render,
-  ...props
-}: StepperTriggerProps) {
+function StepperTrigger({ className, children, tabIndex, render, ...props }: StepperTriggerProps) {
   const { state, isLoading } = useStepItem()
   const stepperCtx = useStepper()
   const {
@@ -248,8 +226,7 @@ function StepperTrigger({
 
   // Find our index among triggers for navigation
   const myIdx = useMemo(
-    () =>
-      triggerNodes.findIndex((n: HTMLButtonElement) => n === btnRef.current),
+    () => triggerNodes.findIndex((n: HTMLButtonElement) => n === btnRef.current),
     [triggerNodes, btnRef.current]
   )
 
@@ -291,7 +268,7 @@ function StepperTrigger({
     "data-state": state,
     "data-loading": isLoading,
     className: cn(
-      "focus-visible:border-ring focus-visible:ring-ring/50 inline-flex cursor-pointer items-center outline-none focus-visible:z-10 focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-60",
+      "inline-flex cursor-pointer items-center outline-none focus-visible:z-10 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-60",
       "gap-2.5 rounded-full",
       className
     ),
@@ -309,10 +286,7 @@ function StepperTrigger({
   })
 }
 
-function StepperIndicator({
-  children,
-  className,
-}: React.ComponentProps<"div">) {
+function StepperIndicator({ children, className }: React.ComponentProps<"div">) {
   const { state, isLoading } = useStepItem()
   const { indicators } = useStepper()
 
@@ -321,7 +295,7 @@ function StepperIndicator({
       data-slot="stepper-indicator"
       data-state={state}
       className={cn(
-        "border-background bg-accent text-accent-foreground data-[state=completed]:bg-primary data-[state=completed]:text-primary-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground relative flex size-6 shrink-0 items-center justify-center overflow-hidden",
+        "relative flex size-6 shrink-0 items-center justify-center overflow-hidden border-background bg-accent text-accent-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=completed]:bg-primary data-[state=completed]:text-primary-foreground",
         "rounded-full text-xs",
         className
       )}
@@ -350,7 +324,7 @@ function StepperSeparator({ className }: React.ComponentProps<"div">) {
       data-slot="stepper-separator"
       data-state={state}
       className={cn(
-        "bg-muted rounded-full m-0.5 group-data-[orientation=horizontal]/stepper-nav:h-0.5 group-data-[orientation=horizontal]/stepper-nav:flex-1 group-data-[orientation=vertical]/stepper-nav:h-12 group-data-[orientation=vertical]/stepper-nav:w-0.5",
+        "m-0.5 rounded-full bg-muted group-data-[orientation=horizontal]/stepper-nav:h-0.5 group-data-[orientation=horizontal]/stepper-nav:flex-1 group-data-[orientation=vertical]/stepper-nav:h-12 group-data-[orientation=vertical]/stepper-nav:w-0.5",
         className
       )}
     />
@@ -371,17 +345,14 @@ function StepperTitle({ children, className }: React.ComponentProps<"h3">) {
   )
 }
 
-function StepperDescription({
-  children,
-  className,
-}: React.ComponentProps<"div">) {
+function StepperDescription({ children, className }: React.ComponentProps<"div">) {
   const { state } = useStepItem()
 
   return (
     <div
       data-slot="stepper-description"
       data-state={state}
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn("text-sm text-muted-foreground", className)}
     >
       {children}
     </div>
@@ -410,11 +381,7 @@ function StepperPanel({ children, className }: React.ComponentProps<"div">) {
   const { activeStep } = useStepper()
 
   return (
-    <div
-      data-slot="stepper-panel"
-      data-state={activeStep}
-      className={cn("w-full", className)}
-    >
+    <div data-slot="stepper-panel" data-state={activeStep} className={cn("w-full", className)}>
       {children}
     </div>
   )
@@ -425,12 +392,7 @@ interface StepperContentProps extends React.ComponentProps<"div"> {
   forceMount?: boolean
 }
 
-function StepperContent({
-  value,
-  forceMount,
-  children,
-  className,
-}: StepperContentProps) {
+function StepperContent({ value, forceMount, children, className }: StepperContentProps) {
   const { activeStep } = useStepper()
   const isActive = value === activeStep
 

@@ -1,5 +1,3 @@
-import { createContext, useContext, useEffect, useMemo, useRef } from "react"
-import type { ReactNode } from "react"
 import {
   columnFacetingFeature,
   columnFilteringFeature,
@@ -38,6 +36,8 @@ import type {
   Table,
   TableFeatures,
 } from "@tanstack/react-table"
+import { createContext, useContext, useEffect, useMemo, useRef } from "react"
+import type { ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -51,6 +51,7 @@ import { cn } from "@/lib/utils"
  */
 export interface DataGridColumnMeta<TData> {
   headerTitle?: string
+  label?: string
   headerClassName?: string
   cellClassName?: string
   skeleton?: ReactNode
@@ -140,17 +141,15 @@ export type DataGridFeatures = typeof dataGridFeatures
  * table is widened to this concrete type exactly once, on the way into
  * context, and every internal component reads it from there.
  */
-export type DataGridTableInstance<TData extends object> = ReactTable<
-  DataGridFeatures,
-  TData
->
+export type DataGridTableInstance<TData extends object> = ReactTable<DataGridFeatures, TData>
 
-/** Label for headers / column visibility: `meta.headerTitle`, string `columnDef.header`, or `column.id`. */
+/** Label for headers / column visibility: `meta.headerTitle`/`meta.label`, string `columnDef.header`, or `column.id`. */
 export function getColumnHeaderLabel<TData extends RowData, TValue>(
   column: Column<DataGridFeatures, TData, TValue>
 ): string {
-  const meta = column.columnDef.meta as { headerTitle?: string } | undefined
+  const meta = column.columnDef.meta as { headerTitle?: string; label?: string } | undefined
   if (typeof meta?.headerTitle === "string") return meta.headerTitle
+  if (typeof meta?.label === "string") return meta.label
   const defHeader = column.columnDef.header
   if (typeof defHeader === "string") return defHeader
   return String(column.id)
@@ -235,9 +234,7 @@ function createDataGridAutoSizeController<TData extends object>(
 
       const autoSizeColumn = table
         .getVisibleLeafColumns()
-        .find(
-          (column) => column.columnDef.meta?.autoSize && column.getCanResize()
-        )
+        .find((column) => column.columnDef.meta?.autoSize && column.getCanResize())
 
       if (!autoSizeColumn || applied?.columnId === autoSizeColumn.id) {
         return false
@@ -263,10 +260,7 @@ function createDataGridAutoSizeController<TData extends object>(
       // meta.autoSize column took over): revert the previous growth if the
       // user hasn't manually resized that column since, so visibility
       // toggles cannot ratchet the table wider than its container forever.
-      const revert =
-        applied && columnSizing[applied.columnId] === applied.grown
-          ? applied
-          : null
+      const revert = applied && columnSizing[applied.columnId] === applied.grown ? applied : null
       const base = columnSizing[autoSizeColumn.id] ?? autoSizeColumn.getSize()
       const grown = base + fillWidth
 
@@ -291,10 +285,7 @@ export type DataGridRequestParams = {
   columnFilters?: ColumnFiltersState
 }
 
-export interface DataGridProps<
-  TFeatures extends TableFeatures,
-  TData extends object,
-> {
+export interface DataGridProps<TFeatures extends TableFeatures, TData extends object> {
   className?: string
   table?: Table<TFeatures, TData>
   recordCount: number
@@ -353,9 +344,7 @@ function useDataGrid<
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   TData extends object = any,
 >(): DataGridContextProps<TData> {
-  const context = useContext(DataGridContext) as
-    | DataGridContextProps<TData>
-    | undefined
+  const context = useContext(DataGridContext) as DataGridContextProps<TData> | undefined
   if (!context) {
     throw new Error("useDataGrid must be used within a DataGridProvider")
   }
@@ -460,9 +449,7 @@ function DataGridProvider<TData extends object>({
     // TData invariant, so a `DataGridContextProps<any>` context cannot accept a
     // `DataGridContextProps<TData>` value structurally. The erasure happens
     // here and is undone by the TData generic on each consumer component.
-    <DataGridContext.Provider
-      value={value as unknown as DataGridContextProps<TData>}
-    >
+    <DataGridContext.Provider value={value as unknown as DataGridContextProps<TData>}>
       {children}
     </DataGridContext.Provider>
   )
@@ -553,10 +540,7 @@ function DataGridContainer({
   border?: boolean
 }) {
   return (
-    <div
-      data-slot="data-grid"
-      className={cn("w-full overflow-hidden", className)}
-    >
+    <div data-slot="data-grid" className={cn("w-full overflow-hidden", className)}>
       {children}
     </div>
   )

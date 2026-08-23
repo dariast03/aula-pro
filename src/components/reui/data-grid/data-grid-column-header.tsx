@@ -1,14 +1,22 @@
-import { memo, useMemo } from "react"
-import type { HTMLAttributes, ReactNode } from "react"
-import {
-  getColumnHeaderLabel,
-  useDataGrid,
-} from "@/components/reui/data-grid/data-grid"
-import type { DataGridFeatures } from "@/components/reui/data-grid/data-grid"
 import { Subscribe } from "@tanstack/react-table"
 import type { Column } from "@tanstack/react-table"
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ChevronsUpDownIcon,
+  CheckIcon,
+  ArrowLeftToLineIcon,
+  ArrowRightToLineIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  Settings2Icon,
+  PinOffIcon,
+} from "lucide-react"
+import { memo, useMemo } from "react"
+import type { HTMLAttributes, ReactNode } from "react"
 
-import { cn } from "@/lib/utils"
+import { getColumnHeaderLabel, useDataGrid } from "@/components/reui/data-grid/data-grid"
+import type { DataGridFeatures } from "@/components/reui/data-grid/data-grid"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -23,7 +31,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon, CheckIcon, ArrowLeftToLineIcon, ArrowRightToLineIcon, ArrowLeftIcon, ArrowRightIcon, Settings2Icon, PinOffIcon } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 interface DataGridColumnHeaderProps<
   TData extends object,
@@ -82,12 +90,12 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
   }
 
   const headerLabelClassName = cn(
-    "text-secondary-foreground/80 inline-flex h-full items-center gap-1.5 font-normal [&_svg]:opacity-60 text-[0.8125rem] leading-[calc(1.125/0.8125)] [&_svg]:size-3.5",
+    "inline-flex h-full items-center gap-1.5 text-[0.8125rem] leading-[calc(1.125/0.8125)] font-normal text-secondary-foreground/80 [&_svg]:size-3.5 [&_svg]:opacity-60",
     className
   )
 
   const headerButtonClassName = cn(
-    "text-secondary-foreground/80 hover:bg-secondary data-[state=open]:bg-secondary hover:text-foreground data-[state=open]:text-foreground px-2 font-normal h-6 rounded-full",
+    "h-6 rounded-full px-2 font-normal text-secondary-foreground/80 hover:bg-secondary hover:text-foreground data-[state=open]:bg-secondary data-[state=open]:text-foreground",
     className
   )
 
@@ -140,9 +148,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
         >
           <ArrowUpIcon className="size-3.5!" />
           <span className="grow">Asc</span>
-          {isSorted === "asc" && (
-            <CheckIcon className="text-primary size-4 opacity-100!" />
-          )}
+          {isSorted === "asc" && <CheckIcon className="size-4 text-primary opacity-100!" />}
         </DropdownMenuItem>,
         <DropdownMenuItem
           key="sort-desc"
@@ -157,9 +163,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
         >
           <ArrowDownIcon className="size-3.5!" />
           <span className="grow">Desc</span>
-          {isSorted === "desc" && (
-            <CheckIcon className="text-primary size-4 opacity-100!" />
-          )}
+          {isSorted === "desc" && <CheckIcon className="size-4 text-primary opacity-100!" />}
         </DropdownMenuItem>
       )
       hasPreviousSection = true
@@ -177,9 +181,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
         >
           <ArrowLeftToLineIcon className="size-3.5!" aria-hidden="true" />
           <span className="grow">Pin to left</span>
-          {isPinned === "start" && (
-            <CheckIcon className="text-primary size-4 opacity-100!" />
-          )}
+          {isPinned === "start" && <CheckIcon className="size-4 text-primary opacity-100!" />}
         </DropdownMenuItem>,
         <DropdownMenuItem
           key="pin-right"
@@ -187,9 +189,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
         >
           <ArrowRightToLineIcon className="size-3.5!" aria-hidden="true" />
           <span className="grow">Pin to right</span>
-          {isPinned === "end" && (
-            <CheckIcon className="text-primary size-4 opacity-100!" />
-          )}
+          {isPinned === "end" && <CheckIcon className="size-4 text-primary opacity-100!" />}
         </DropdownMenuItem>
       )
       hasPreviousSection = true
@@ -293,11 +293,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button
-                variant="ghost"
-                className={headerButtonClassName}
-                disabled={isLoading}
-              >
+              <Button variant="ghost" className={headerButtonClassName} disabled={isLoading}>
                 {icon && icon}
                 {resolvedTitle}
                 {sortIcon}
@@ -312,7 +308,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
           <Button
             size="icon-sm"
             variant="ghost"
-            className="rounded-full -me-1 size-7"
+            className="-me-1 size-7 rounded-full"
             onClick={() => column.pin(false)}
             aria-label={`Unpin ${resolvedTitle} column`}
             title={`Unpin ${resolvedTitle} column`}
@@ -349,10 +345,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
   )
 }
 
-const DataGridColumnHeaderMemo = memo(DataGridColumnHeaderInner) as <
-  TData extends object,
-  TValue,
->(
+const DataGridColumnHeaderMemo = memo(DataGridColumnHeaderInner) as <TData extends object, TValue>(
   props: DataGridColumnHeaderProps<TData, TValue> & {
     /** Internal: the state slices the header re-renders on. Not part of the public API. */
     subscribedState?: unknown
@@ -385,9 +378,7 @@ function DataGridColumnHeader<TData extends object, TValue>(
         columnVisibility: state.columnVisibility,
       })}
     >
-      {(subscribed) => (
-        <DataGridColumnHeaderMemo {...props} subscribedState={subscribed} />
-      )}
+      {(subscribed) => <DataGridColumnHeaderMemo {...props} subscribedState={subscribed} />}
     </Subscribe>
   )
 }

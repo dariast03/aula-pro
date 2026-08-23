@@ -1,16 +1,3 @@
-import * as React from "react"
-import type { CSSProperties, ReactElement, ReactNode } from "react"
-import {
-  Children,
-  cloneElement,
-  createContext,
-  isValidElement,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import type {
@@ -44,6 +31,19 @@ import {
   type AnimateLayoutChanges,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
+import * as React from "react"
+import type { CSSProperties, ReactElement, ReactNode } from "react"
+import {
+  Children,
+  cloneElement,
+  createContext,
+  isValidElement,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import { createPortal } from "react-dom"
 
 import { cn } from "@/lib/utils"
@@ -130,11 +130,7 @@ export interface SortableRootProps<T> extends Omit<
   onValueChange: (value: T[]) => void
   getItemValue: (item: T) => string
   children: ReactNode
-  onMove?: (event: {
-    event: DragEndEvent
-    activeIndex: number
-    overIndex: number
-  }) => void
+  onMove?: (event: { event: DragEndEvent; activeIndex: number; overIndex: number }) => void
   onValueCommit?: (value: T[], meta: SortableCommitMeta<T>) => void
   strategy?: "horizontal" | "vertical" | "grid"
   onDragStart?: (event: DragStartEvent) => void
@@ -162,11 +158,7 @@ function Sortable<T>({
   ...props
 }: SortableRootProps<T>) {
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
-  const mounted = useSyncExternalStore(
-    subscribeToNothing,
-    getIsMounted,
-    getIsMountedOnServer
-  )
+  const mounted = useSyncExternalStore(subscribeToNothing, getIsMounted, getIsMountedOnServer)
 
   const sensors = useSensors(
     useSensor(MouseSensor, MOUSE_SENSOR_OPTIONS),
@@ -191,12 +183,8 @@ function Sortable<T>({
       if (!over) return
 
       // Handle item reordering
-      const activeIndex = value.findIndex(
-        (item: T) => getItemValue(item) === active.id
-      )
-      const overIndex = value.findIndex(
-        (item: T) => getItemValue(item) === over.id
-      )
+      const activeIndex = value.findIndex((item: T) => getItemValue(item) === active.id)
+      const overIndex = value.findIndex((item: T) => getItemValue(item) === over.id)
 
       if (activeIndex === -1 || overIndex === -1) return
 
@@ -243,10 +231,7 @@ function Sortable<T>({
     return ids
   }, [value, getItemValue])
 
-  const contextValue = useMemo(
-    () => ({ activeId, modifiers }),
-    [activeId, modifiers]
-  )
+  const contextValue = useMemo(() => ({ activeId, modifiers }), [activeId, modifiers])
 
   const defaultProps = {
     "data-slot": "sortable",
@@ -298,9 +283,7 @@ function Sortable<T>({
               modifiers={modifiers}
               className={cn("z-50", activeId && "cursor-grabbing")}
             >
-              <IsOverlayContext.Provider value={true}>
-                {overlayContent}
-              </IsOverlayContext.Provider>
+              <IsOverlayContext.Provider value={true}>{overlayContent}</IsOverlayContext.Provider>
             </DragOverlay>,
             document.body
           )}
@@ -314,13 +297,7 @@ export interface SortableItemProps extends useRender.ComponentProps<"div"> {
   disabled?: boolean
 }
 
-function SortableItem({
-  value,
-  className,
-  render,
-  disabled,
-  ...props
-}: SortableItemProps) {
+function SortableItem({ value, className, render, disabled, ...props }: SortableItemProps) {
   const isOverlay = useContext(IsOverlayContext)
 
   const {
@@ -357,11 +334,7 @@ function SortableItem({
         ref: setNodeRef,
         style,
         ...attributes,
-        className: cn(
-          isSortableDragging && "opacity-50 z-50",
-          disabled && "opacity-50",
-          className
-        ),
+        className: cn(isSortableDragging && "z-50 opacity-50", disabled && "opacity-50", className),
         children: props.children,
       }
 
@@ -399,10 +372,7 @@ function SortableItemHandle({
     "data-dragging": isDragging,
     "data-disabled": disabled,
     ...listeners,
-    className: cn(
-      cursor && (isDragging ? "cursor-grabbing!" : "cursor-grab!"),
-      className
-    ),
+    className: cn(cursor && (isDragging ? "cursor-grabbing!" : "cursor-grab!"), className),
     children: props.children,
   }
 
@@ -420,17 +390,9 @@ export interface SortableOverlayProps extends Omit<
   children?: ReactNode | ((params: { value: UniqueIdentifier }) => ReactNode)
 }
 
-function SortableOverlay({
-  children,
-  className,
-  ...props
-}: SortableOverlayProps) {
+function SortableOverlay({ children, className, ...props }: SortableOverlayProps) {
   const { activeId, modifiers } = useContext(SortableInternalContext)
-  const mounted = useSyncExternalStore(
-    subscribeToNothing,
-    getIsMounted,
-    getIsMountedOnServer
-  )
+  const mounted = useSyncExternalStore(subscribeToNothing, getIsMounted, getIsMountedOnServer)
 
   const content =
     activeId && children
@@ -448,9 +410,7 @@ function SortableOverlay({
       className={cn("z-50", activeId && "cursor-grabbing", className)}
       {...props}
     >
-      <IsOverlayContext.Provider value={true}>
-        {content}
-      </IsOverlayContext.Provider>
+      <IsOverlayContext.Provider value={true}>{content}</IsOverlayContext.Provider>
     </DragOverlay>,
     document.body
   )

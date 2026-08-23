@@ -1,20 +1,31 @@
 "use client"
 
 import {
-  Fragment,
-  memo,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type Modifier,
+} from "@dnd-kit/core"
+import {
+  horizontalListSortingStrategy,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+} from "@dnd-kit/sortable"
+import { CSS } from "@dnd-kit/utilities"
+import { flexRender } from "@tanstack/react-table"
+import type { Cell, Header, HeaderGroup, Row } from "@tanstack/react-table"
+import { GripVerticalIcon } from "lucide-react"
+import { Fragment, memo, useEffect, useId, useMemo, useRef, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
+
 import { useDataGrid } from "@/components/reui/data-grid/data-grid"
-import type {
-  DataGridFeatures,
-  DataGridTableInstance,
-} from "@/components/reui/data-grid/data-grid"
+import type { DataGridFeatures, DataGridTableInstance } from "@/components/reui/data-grid/data-grid"
 import {
   DataGridTableBase,
   DataGridTableBody,
@@ -34,35 +45,7 @@ import {
   DataGridTableRowSpacer,
   DataGridTableViewport,
 } from "@/components/reui/data-grid/data-grid-table"
-import {
-  closestCenter,
-  DndContext,
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-  type Modifier,
-} from "@dnd-kit/core"
-import {
-  horizontalListSortingStrategy,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-} from "@dnd-kit/sortable"
-import { CSS } from "@dnd-kit/utilities"
-import { flexRender } from "@tanstack/react-table"
-import type {
-  Cell,
-  Header,
-  HeaderGroup,
-  Row,
-  Table,
-} from "@tanstack/react-table"
-
 import { Button } from "@/components/ui/button"
-import { GripVerticalIcon } from "lucide-react"
 
 function DataGridTableDndHeader<TData extends object>({
   header,
@@ -74,17 +57,9 @@ function DataGridTableDndHeader<TData extends object>({
 
   // Check if column ordering is enabled for this column
   const canOrder =
-    (column.columnDef as { enableColumnOrdering?: boolean })
-      .enableColumnOrdering !== false
+    (column.columnDef as { enableColumnOrdering?: boolean }).enableColumnOrdering !== false
 
-  const {
-    attributes,
-    isDragging,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-  } = useSortable({
+  const { attributes, isDragging, listeners, setNodeRef, transform, transition } = useSortable({
     id: header.column.id,
   })
 
@@ -102,11 +77,7 @@ function DataGridTableDndHeader<TData extends object>({
   }
 
   return (
-    <DataGridTableHeadRowCell
-      header={header}
-      dndStyle={style}
-      dndRef={setNodeRef}
-    >
+    <DataGridTableHeadRowCell header={header} dndStyle={style} dndRef={setNodeRef}>
       <div className="flex items-center justify-start gap-0.5">
         {canOrder && (
           <Button
@@ -177,10 +148,7 @@ function DataGridTableDndBodyRows<TData extends object>({
           <DataGridTableBodyRowSkeleton key={rowIndex}>
             {table.getVisibleFlatColumns().map((column, colIndex) => {
               return (
-                <DataGridTableBodyRowSkeletonCell
-                  column={column}
-                  key={colIndex}
-                >
+                <DataGridTableBodyRowSkeletonCell column={column} key={colIndex}>
                   {column.columnDef.meta?.skeleton}
                 </DataGridTableBodyRowSkeletonCell>
               )
@@ -204,11 +172,9 @@ function DataGridTableDndBodyRows<TData extends object>({
                 items={table.state.columnOrder}
                 strategy={horizontalListSortingStrategy}
               >
-                {row
-                  .getVisibleCells()
-                  .map((cell: Cell<DataGridFeatures, TData, unknown>) => (
-                    <DataGridTableDndCell cell={cell} key={cell.id} />
-                  ))}
+                {row.getVisibleCells().map((cell: Cell<DataGridFeatures, TData, unknown>) => (
+                  <DataGridTableDndCell cell={cell} key={cell.id} />
+                ))}
               </SortableContext>
               <DataGridTableFillBodyCell />
             </DataGridTableBodyRow>
@@ -269,10 +235,7 @@ function DataGridTableDnd<TData extends object>({
 
   // Custom modifier to restrict dragging within table bounds with edge offset
   const modifiers = useMemo(() => {
-    const restrictToTableBounds: Modifier = ({
-      draggingNodeRect,
-      transform,
-    }) => {
+    const restrictToTableBounds: Modifier = ({ draggingNodeRect, transform }) => {
       if (!draggingNodeRect || !containerRef.current) {
         return { ...transform, y: 0 }
       }
@@ -281,11 +244,7 @@ function DataGridTableDnd<TData extends object>({
       const edgeOffset = 0
 
       const minX = containerRect.left - draggingNodeRect.left - edgeOffset
-      const maxX =
-        containerRect.right -
-        draggingNodeRect.left -
-        draggingNodeRect.width +
-        edgeOffset
+      const maxX = containerRect.right - draggingNodeRect.left - draggingNodeRect.width + edgeOffset
 
       return {
         ...transform,
@@ -313,35 +272,28 @@ function DataGridTableDnd<TData extends object>({
       <DataGridTableViewport
         viewportRef={containerRef}
         className={
-          isDraggingColumn
-            ? "relative cursor-grabbing [&_*]:cursor-grabbing!"
-            : "relative"
+          isDraggingColumn ? "relative cursor-grabbing [&_*]:cursor-grabbing!" : "relative"
         }
       >
         <DataGridTableBase>
           <DataGridTableHead>
             {table
               .getHeaderGroups()
-              .map(
-                (headerGroup: HeaderGroup<DataGridFeatures, TData>, index) => {
-                  return (
-                    <DataGridTableHeadRow key={index} rowId={headerGroup.id}>
-                      <SortableContext
-                        items={table.state.columnOrder}
-                        strategy={horizontalListSortingStrategy}
-                      >
-                        {headerGroup.headers.map((header) => (
-                          <DataGridTableDndHeader
-                            header={header}
-                            key={header.id}
-                          />
-                        ))}
-                      </SortableContext>
-                      <DataGridTableFillHeadCell />
-                    </DataGridTableHeadRow>
-                  )
-                }
-              )}
+              .map((headerGroup: HeaderGroup<DataGridFeatures, TData>, index) => {
+                return (
+                  <DataGridTableHeadRow key={index} rowId={headerGroup.id}>
+                    <SortableContext
+                      items={table.state.columnOrder}
+                      strategy={horizontalListSortingStrategy}
+                    >
+                      {headerGroup.headers.map((header) => (
+                        <DataGridTableDndHeader header={header} key={header.id} />
+                      ))}
+                    </SortableContext>
+                    <DataGridTableFillHeadCell />
+                  </DataGridTableHeadRow>
+                )
+              })}
           </DataGridTableHead>
 
           {(props.tableLayout?.stripped || !props.tableLayout?.rowBorder) && (
@@ -352,9 +304,7 @@ function DataGridTableDnd<TData extends object>({
             <MemoizedDataGridTableDndBodyRows table={table} />
           </DataGridTableBody>
 
-          {footerContent && (
-            <DataGridTableFoot>{footerContent}</DataGridTableFoot>
-          )}
+          {footerContent && <DataGridTableFoot>{footerContent}</DataGridTableFoot>}
         </DataGridTableBase>
       </DataGridTableViewport>
     </DndContext>

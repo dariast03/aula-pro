@@ -1,40 +1,4 @@
 import {
-  createContext,
-  memo,
-  useCallback,
-  useContext,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
-import type { CSSProperties, ReactNode } from "react"
-import { useDataGrid } from "@/components/reui/data-grid/data-grid"
-import type {
-  DataGridFeatures,
-  DataGridTableInstance,
-} from "@/components/reui/data-grid/data-grid"
-import {
-  DataGridTableBase,
-  DataGridTableBody,
-  DataGridTableBodyRow,
-  DataGridTableBodyRowCell,
-  DataGridTableBodyRowExpandded,
-  DataGridTableBodyRowSkeleton,
-  DataGridTableBodyRowSkeletonCell,
-  DataGridTableEmpty,
-  DataGridTableFillBodyCell,
-  DataGridTableFillHeadCell,
-  DataGridTableFoot,
-  DataGridTableHead,
-  DataGridTableHeadRow,
-  DataGridTableHeadRowCell,
-  DataGridTableHeadRowCellResize,
-  DataGridTableRowSpacer,
-  DataGridTableViewport,
-} from "@/components/reui/data-grid/data-grid-table"
-import {
   closestCenter,
   DndContext,
   DragOverlay,
@@ -57,17 +21,49 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
-  verticalListSortingStrategy,
   type SortingStrategy,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { flexRender } from "@tanstack/react-table"
-import type { Cell, HeaderGroup, Row, Table } from "@tanstack/react-table"
+import type { Cell, HeaderGroup, Row } from "@tanstack/react-table"
+import { GripHorizontalIcon } from "lucide-react"
+import {
+  createContext,
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
+import type { CSSProperties, ReactNode } from "react"
 import { createPortal } from "react-dom"
 
-import { cn } from "@/lib/utils"
+import { useDataGrid } from "@/components/reui/data-grid/data-grid"
+import type { DataGridFeatures, DataGridTableInstance } from "@/components/reui/data-grid/data-grid"
+import {
+  DataGridTableBase,
+  DataGridTableBody,
+  DataGridTableBodyRow,
+  DataGridTableBodyRowCell,
+  DataGridTableBodyRowExpandded,
+  DataGridTableBodyRowSkeleton,
+  DataGridTableBodyRowSkeletonCell,
+  DataGridTableEmpty,
+  DataGridTableFillBodyCell,
+  DataGridTableFillHeadCell,
+  DataGridTableFoot,
+  DataGridTableHead,
+  DataGridTableHeadRow,
+  DataGridTableHeadRowCell,
+  DataGridTableHeadRowCellResize,
+  DataGridTableRowSpacer,
+  DataGridTableViewport,
+} from "@/components/reui/data-grid/data-grid-table"
 import { Button } from "@/components/ui/button"
-import { GripHorizontalIcon } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 // Context to share sortable listeners from row to handle
 type SortableContextValue = ReturnType<typeof useSortable>
@@ -251,43 +247,41 @@ function DataGridTableDndRow<TData extends object>({
   return (
     <SortableRowContext.Provider value={{ attributes, listeners }}>
       <DataGridTableBodyRow row={row} dndRef={setNodeRef} dndStyle={style}>
-        {row
-          .getVisibleCells()
-          .map((cell: Cell<DataGridFeatures, TData, unknown>, index, cells) => {
-            return (
-              <DataGridTableBodyRowCell cell={cell} key={cell.id}>
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                {decoration && index === cells.length - 1 ? (
-                  // Rides inside the last cell rather than in a `td` of its own.
-                  // An absolutely positioned `td` is still a cell as far as table
-                  // layout is concerned, so it added a NINTH column with no width
-                  // of its own, and under `table-layout: fixed` that new column
-                  // swallowed the whole surplus the real columns had been sharing
-                  // — every column snapped back to its declared size and the row's
-                  // content visibly narrowed the moment a drag began. A plain
-                  // element adds no column. It still anchors to the ROW, because
-                  // the row is the nearest positioned ancestor, so the decoration
-                  // spans the full width and is not clipped by the cell.
-                  <div
-                    aria-hidden="true"
-                    data-slot="data-grid-table-row-decoration"
-                    className="pointer-events-none absolute inset-0"
-                  >
-                    {decoration}
-                  </div>
-                ) : null}
-                {dropEdge && index === cells.length - 1 ? (
-                  // Same anchoring trick as the decoration above: a plain
-                  // element inside the last cell, so it adds no column and
-                  // cannot disturb `table-layout: fixed`. It spans the row
-                  // because the row is the nearest positioned ancestor.
-                  <div
-                    aria-hidden="true"
-                    data-slot="data-grid-table-row-drop-indicator"
-                    data-edge={dropEdge}
-                    className="pointer-events-none absolute inset-0 z-20"
-                  >
-                    {/* Two solid pixels down the leading edge, the same marker
+        {row.getVisibleCells().map((cell: Cell<DataGridFeatures, TData, unknown>, index, cells) => {
+          return (
+            <DataGridTableBodyRowCell cell={cell} key={cell.id}>
+              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+              {decoration && index === cells.length - 1 ? (
+                // Rides inside the last cell rather than in a `td` of its own.
+                // An absolutely positioned `td` is still a cell as far as table
+                // layout is concerned, so it added a NINTH column with no width
+                // of its own, and under `table-layout: fixed` that new column
+                // swallowed the whole surplus the real columns had been sharing
+                // — every column snapped back to its declared size and the row's
+                // content visibly narrowed the moment a drag began. A plain
+                // element adds no column. It still anchors to the ROW, because
+                // the row is the nearest positioned ancestor, so the decoration
+                // spans the full width and is not clipped by the cell.
+                <div
+                  aria-hidden="true"
+                  data-slot="data-grid-table-row-decoration"
+                  className="pointer-events-none absolute inset-0"
+                >
+                  {decoration}
+                </div>
+              ) : null}
+              {dropEdge && index === cells.length - 1 ? (
+                // Same anchoring trick as the decoration above: a plain
+                // element inside the last cell, so it adds no column and
+                // cannot disturb `table-layout: fixed`. It spans the row
+                // because the row is the nearest positioned ancestor.
+                <div
+                  aria-hidden="true"
+                  data-slot="data-grid-table-row-drop-indicator"
+                  data-edge={dropEdge}
+                  className="pointer-events-none absolute inset-0 z-20"
+                >
+                  {/* Two solid pixels down the leading edge, the same marker
                         the tree drag uses for its drop target. A wash across
                         the row has to stay faint enough not to read as a
                         selected row, and in the achromatic styles primary
@@ -300,12 +294,12 @@ function DataGridTableDndRow<TData extends object>({
                         seam as well only competes with the row borders it sits
                         between. `data-edge` still carries the direction for
                         anyone styling their own. */}
-                    <span className="bg-primary absolute inset-y-0 start-0 w-0.5" />
-                  </div>
-                ) : null}
-              </DataGridTableBodyRowCell>
-            )
-          })}
+                  <span className="absolute inset-y-0 start-0 w-0.5 bg-primary" />
+                </div>
+              ) : null}
+            </DataGridTableBodyRowCell>
+          )
+        })}
         <DataGridTableFillBodyCell />
       </DataGridTableBodyRow>
       {row.getIsExpanded() && <DataGridTableBodyRowExpandded row={row} />}
@@ -336,10 +330,7 @@ function DataGridTableDndRowsBody<TData extends object>({
           <DataGridTableBodyRowSkeleton key={rowIndex}>
             {table.getVisibleFlatColumns().map((column, colIndex) => {
               return (
-                <DataGridTableBodyRowSkeletonCell
-                  column={column}
-                  key={colIndex}
-                >
+                <DataGridTableBodyRowSkeletonCell column={column} key={colIndex}>
                   {column.columnDef.meta?.skeleton}
                 </DataGridTableBodyRowSkeletonCell>
               )
@@ -482,10 +473,7 @@ function DataGridTableDndRows<TData extends object>({
     // -- the carried row comes out visibly wider than the row it was lifted
     // from. So the width is the sum of what we render, never the header's own.
     const columns = Array.from(head.children)
-      .filter(
-        (cell) =>
-          cell.getAttribute("data-slot") !== "data-grid-table-fill-head-cell"
-      )
+      .filter((cell) => cell.getAttribute("data-slot") !== "data-grid-table-fill-head-cell")
       .map((cell) => cell.getBoundingClientRect().width)
 
     setCarried({
@@ -497,9 +485,7 @@ function DataGridTableDndRows<TData extends object>({
   }, [])
 
   const carriedRow = carried
-    ? table
-        .getRowModel()
-        .rows.find((row: Row<DataGridFeatures, TData>) => row.id === carried.id)
+    ? table.getRowModel().rows.find((row: Row<DataGridFeatures, TData>) => row.id === carried.id)
     : undefined
 
   const sensors = useSensors(
@@ -529,10 +515,7 @@ function DataGridTableDndRows<TData extends object>({
   }, [isDraggingRow])
 
   const resolvedModifiers = useMemo(() => {
-    const restrictToTableContainer: Modifier = ({
-      transform,
-      draggingNodeRect,
-    }) => {
+    const restrictToTableContainer: Modifier = ({ transform, draggingNodeRect }) => {
       if (!tableContainerRef.current || !draggingNodeRect) {
         return transform
       }
@@ -561,10 +544,7 @@ function DataGridTableDndRows<TData extends object>({
 
     // The container clamp is a safety rail rather than a policy, so it stays
     // applied even when the caller replaces the axis restriction.
-    return [
-      ...(modifiers ?? [restrictToVerticalAxis]),
-      restrictToTableContainer,
-    ]
+    return [...(modifiers ?? [restrictToVerticalAxis]), restrictToTableContainer]
   }, [modifiers])
 
   return (
@@ -593,53 +573,36 @@ function DataGridTableDndRows<TData extends object>({
     >
       <DataGridTableViewport
         viewportRef={tableContainerRef}
-        className={
-          isDraggingRow
-            ? "relative cursor-grabbing [&_*]:cursor-grabbing!"
-            : "relative"
-        }
+        className={isDraggingRow ? "relative cursor-grabbing [&_*]:cursor-grabbing!" : "relative"}
       >
         <DataGridTableBase>
           <DataGridTableHead>
             {table
               .getHeaderGroups()
-              .map(
-                (headerGroup: HeaderGroup<DataGridFeatures, TData>, index) => {
-                  return (
-                    <DataGridTableHeadRow key={index} rowId={headerGroup.id}>
-                      {headerGroup.headers.map((header, index) => {
-                        const { column } = header
+              .map((headerGroup: HeaderGroup<DataGridFeatures, TData>, index) => {
+                return (
+                  <DataGridTableHeadRow key={index} rowId={headerGroup.id}>
+                    {headerGroup.headers.map((header, index) => {
+                      const { column } = header
 
-                        return (
-                          <DataGridTableHeadRowCell header={header} key={index}>
-                            {header.isPlaceholder ? null : props.tableLayout
-                                ?.columnsResizable && column.getCanResize() ? (
-                              <>
-                                {flexRender(
-                                  header.column.columnDef.header,
-                                  header.getContext()
-                                )}
-                              </>
-                            ) : (
-                              flexRender(
-                                header.column.columnDef.header,
-                                header.getContext()
-                              )
-                            )}
-                            {props.tableLayout?.columnsResizable &&
-                              column.getCanResize() && (
-                                <DataGridTableHeadRowCellResize
-                                  header={header}
-                                />
-                              )}
-                          </DataGridTableHeadRowCell>
-                        )
-                      })}
-                      <DataGridTableFillHeadCell />
-                    </DataGridTableHeadRow>
-                  )
-                }
-              )}
+                      return (
+                        <DataGridTableHeadRowCell header={header} key={index}>
+                          {header.isPlaceholder ? null : props.tableLayout?.columnsResizable &&
+                            column.getCanResize() ? (
+                            <>{flexRender(header.column.columnDef.header, header.getContext())}</>
+                          ) : (
+                            flexRender(header.column.columnDef.header, header.getContext())
+                          )}
+                          {props.tableLayout?.columnsResizable && column.getCanResize() && (
+                            <DataGridTableHeadRowCellResize header={header} />
+                          )}
+                        </DataGridTableHeadRowCell>
+                      )
+                    })}
+                    <DataGridTableFillHeadCell />
+                  </DataGridTableHeadRow>
+                )
+              })}
           </DataGridTableHead>
 
           {(props.tableLayout?.stripped || !props.tableLayout?.rowBorder) && (
@@ -656,9 +619,7 @@ function DataGridTableDndRows<TData extends object>({
             />
           </DataGridTableBody>
 
-          {footerContent && (
-            <DataGridTableFoot>{footerContent}</DataGridTableFoot>
-          )}
+          {footerContent && <DataGridTableFoot>{footerContent}</DataGridTableFoot>}
         </DataGridTableBase>
       </DataGridTableViewport>
 
@@ -679,7 +640,7 @@ function DataGridTableDndRows<TData extends object>({
                 <table
                   aria-hidden="true"
                   style={{ width: carried.width, tableLayout: "fixed" }}
-                  className="bg-background border-border pointer-events-none cursor-grabbing rounded-md border shadow-lg"
+                  className="pointer-events-none cursor-grabbing rounded-md border border-border bg-background shadow-lg"
                 >
                   <tbody>
                     {/* Padding rides on the inner element, not the cell. A `td` can
@@ -694,31 +655,21 @@ function DataGridTableDndRows<TData extends object>({
                     >
                       {carriedRow
                         .getVisibleCells()
-                        .map(
-                          (
-                            cell: Cell<DataGridFeatures, TData, unknown>,
-                            index: number
-                          ) => (
-                            <td
-                              key={cell.id}
-                              // Falls back to the column's own size so an unforeseen
-                              // header/cell count mismatch degrades to a real width
-                              // rather than to `auto`.
-                              style={{
-                                width:
-                                  carried.columns[index] ??
-                                  cell.column.getSize(),
-                              }}
-                            >
-                              <div className="truncate px-3">
-                                {flexRender(
-                                  cell.column.columnDef.cell,
-                                  cell.getContext()
-                                )}
-                              </div>
-                            </td>
-                          )
-                        )}
+                        .map((cell: Cell<DataGridFeatures, TData, unknown>, index: number) => (
+                          <td
+                            key={cell.id}
+                            // Falls back to the column's own size so an unforeseen
+                            // header/cell count mismatch degrades to a real width
+                            // rather than to `auto`.
+                            style={{
+                              width: carried.columns[index] ?? cell.column.getSize(),
+                            }}
+                          >
+                            <div className="truncate px-3">
+                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            </div>
+                          </td>
+                        ))}
                     </tr>
                   </tbody>
                 </table>
