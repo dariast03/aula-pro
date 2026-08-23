@@ -1,0 +1,41 @@
+{
+  "endOfLine": "lf",
+  "semi": false,
+  "singleQuote": false,
+  "jsxSingleQuote": false,
+  "tabWidth": 2,
+  "trailingComma": "es5",
+  "printWidth": 100,
+  "sortPackageJson": true,
+  "sortTailwindcss": {
+    "stylesheet": "src/styles.css",
+    "functions": ["cn", "cva"]
+  },
+  "sortImports": {
+    "groups": [
+      "builtin",
+      "external",
+      ["internal", "subpath"],
+      ["parent", "sibling", "index"],
+      "style",
+      "unknown"
+    ]
+  },
+  "ignorePatterns": [
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "**/routeTree.gen.ts",
+    "**/*.gen.ts",
+    ".agents/*",
+    ".claude/*"
+  ],
+  "overrides": [
+    {
+      "files": ["**/*.json"],
+      "options": {
+        "trailingComma": "none"
+      }
+    }
+  ]
+}
