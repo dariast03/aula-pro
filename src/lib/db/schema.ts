@@ -1,14 +1,273 @@
 import { sql } from "drizzle-orm"
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
+import {
+  type AnySQLiteColumn,
+  index,
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core"
+
+const createdAt = () =>
+  text("created_at")
+    .notNull()
+    .default(sql`(CURRENT_TIMESTAMP)`)
 
 export const todos = sqliteTable("todos", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   title: text("title").notNull(),
   completed: integer("completed", { mode: "boolean" }).notNull().default(false),
-  createdAt: text("created_at")
-    .notNull()
-    .default(sql`(CURRENT_TIMESTAMP)`),
+  createdAt: createdAt(),
 })
 
 export type Todo = typeof todos.$inferSelect
 export type NewTodo = typeof todos.$inferInsert
+
+export const users = sqliteTable("user", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  email: text("email"),
+  passwordHash: text("password_hash"),
+  createdAt: createdAt(),
+})
+
+export type User = typeof users.$inferSelect
+export type NewUser = typeof users.$inferInsert
+
+export const tenants = sqliteTable("tenant", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  createdAt: createdAt(),
+})
+
+export type Tenant = typeof tenants.$inferSelect
+export type NewTenant = typeof tenants.$inferInsert
+
+export const tenantProfiles = sqliteTable("tenant_profile", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  tenantId: integer("tenant_id")
+    .notNull()
+    .references(() => tenants.id),
+  legalName: text("legal_name"),
+  logoUrl: text("logo_url"),
+  address: text("address"),
+  defaultDirectorName: text("default_director_name"),
+  createdAt: createdAt(),
+})
+
+export type TenantProfile = typeof tenantProfiles.$inferSelect
+export type NewTenantProfile = typeof tenantProfiles.$inferInsert
+
+export type MembershipRole = "teacher" | "director" | "admin"
+
+export const membershipRoleValues = {
+  teacher: "teacher",
+  director: "director",
+  admin: "admin",
+} as const satisfies Record<MembershipRole, MembershipRole>
+
+export const memberships = sqliteTable(
+  "membership",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id),
+    tenantId: integer("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    role: text("role").$type<MembershipRole>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("memberships_user_tenant_uq").on(t.userId, t.tenantId)]
+)
+
+export type Membership = typeof memberships.$inferSelect
+export type NewMembership = typeof memberships.$inferInsert
+
+export const courseCategories = sqliteTable(
+  "course_category",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    tenantId: integer("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    parentCategoryId: integer("parent_category_id").references(
+      (): AnySQLiteColumn => courseCategories.id
+    ),
+    name: text("name").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("course_categories_tenant_idx").on(t.tenantId),
+    uniqueIndex("course_categories_scope_name_uq").on(t.tenantId, t.parentCategoryId, t.name),
+  ]
+)
+
+export type CourseCategory = typeof courseCategories.$inferSelect
+export type NewCourseCategory = typeof courseCategories.$inferInsert
+
+export const periods = sqliteTable(
+  "period",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    tenantId: integer("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    name: text("name").notNull(),
+    startDate: text("start_date").notNull(),
+    endDate: text("end_date").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("periods_tenant_idx").on(t.tenantId),
+    uniqueIndex("periods_tenant_name_uq").on(t.tenantId, t.name),
+  ]
+)
+
+export type Period = typeof periods.$inferSelect
+export type NewPeriod = typeof periods.$inferInsert
+
+export const courses = sqliteTable(
+  "course",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    tenantId: integer("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    courseCategoryId: integer("course_category_id").references(() => courseCategories.id),
+    periodId: integer("period_id")
+      .notNull()
+      .references(() => periods.id),
+    name: text("name").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("courses_tenant_idx").on(t.tenantId),
+    index("courses_period_idx").on(t.periodId),
+    index("courses_category_idx").on(t.courseCategoryId),
+  ]
+)
+
+export type Course = typeof courses.$inferSelect
+export type NewCourse = typeof courses.$inferInsert
+
+export const students = sqliteTable(
+  "student",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    tenantId: integer("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    nationalId: text("national_id"),
+    firstName: text("first_name").notNull(),
+    lastName: text("last_name").notNull(),
+    sex: text("sex"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("students_tenant_idx").on(t.tenantId),
+    uniqueIndex("students_tenant_national_id_uq").on(t.tenantId, t.nationalId),
+  ]
+)
+
+export type Student = typeof students.$inferSelect
+export type NewStudent = typeof students.$inferInsert
+
+export const enrollmentStatuses = sqliteTable(
+  "enrollment_status",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    tenantId: integer("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    name: text("name").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("enrollment_statuses_tenant_idx").on(t.tenantId)]
+)
+
+export type EnrollmentStatus = typeof enrollmentStatuses.$inferSelect
+export type NewEnrollmentStatus = typeof enrollmentStatuses.$inferInsert
+
+export const enrollments = sqliteTable(
+  "enrollment",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    studentId: integer("student_id")
+      .notNull()
+      .references(() => students.id),
+    courseId: integer("course_id")
+      .notNull()
+      .references(() => courses.id),
+    enrollmentStatusId: integer("enrollment_status_id")
+      .notNull()
+      .references(() => enrollmentStatuses.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("enrollments_student_course_uq").on(t.studentId, t.courseId),
+    index("enrollments_course_idx").on(t.courseId),
+    index("enrollments_student_idx").on(t.studentId),
+  ]
+)
+
+export type Enrollment = typeof enrollments.$inferSelect
+export type NewEnrollment = typeof enrollments.$inferInsert
+
+export const attendanceStatuses = sqliteTable(
+  "attendance_status",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    tenantId: integer("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    name: text("name").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("attendance_statuses_tenant_idx").on(t.tenantId)]
+)
+
+export type AttendanceStatus = typeof attendanceStatuses.$inferSelect
+export type NewAttendanceStatus = typeof attendanceStatuses.$inferInsert
+
+export const attendanceRecords = sqliteTable(
+  "attendance_record",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    enrollmentId: integer("enrollment_id")
+      .notNull()
+      .references(() => enrollments.id),
+    date: text("date").notNull(),
+    attendanceStatusId: integer("attendance_status_id")
+      .notNull()
+      .references(() => attendanceStatuses.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("attendance_records_enrollment_date_uq").on(t.enrollmentId, t.date),
+    index("attendance_records_enrollment_idx").on(t.enrollmentId),
+  ]
+)
+
+export type AttendanceRecord = typeof attendanceRecords.$inferSelect
+export type NewAttendanceRecord = typeof attendanceRecords.$inferInsert
+
+export const appSettings = sqliteTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+})
+
+export type AppSetting = typeof appSettings.$inferSelect
+export type NewAppSetting = typeof appSettings.$inferInsert
+
+export const ACTIVE_PERIOD_SETTING_KEY = "active_period_id"
+
+export const DEFAULT_ENROLLMENT_STATUS_NAMES = ["Activo", "Retirado"] as const
+
+export const DEFAULT_ATTENDANCE_STATUS_NAMES = [
+  "Presente",
+  "Ausente",
+  "Tarde",
+  "Justificado",
+] as const

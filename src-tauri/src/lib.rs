@@ -97,6 +97,33 @@ fn remove_local_db_files() -> Result<(), String> {
     Ok(())
 }
 
+#[derive(serde::Serialize)]
+struct DbFileInfo {
+    path: String,
+    exists: bool,
+    size_bytes: u64,
+    wal_size_bytes: Option<u64>,
+    shm_size_bytes: Option<u64>,
+}
+
+#[tauri::command]
+fn db_file_info() -> Result<DbFileInfo, String> {
+    let base = database_base_path();
+    let main = base.join(LOCAL_DB_FILE);
+
+    fn file_len(path: &std::path::Path) -> Option<u64> {
+        std::fs::metadata(path).ok().map(|meta| meta.len())
+    }
+
+    Ok(DbFileInfo {
+        path: main.display().to_string(),
+        exists: main.exists(),
+        size_bytes: file_len(&main).unwrap_or(0),
+        wal_size_bytes: file_len(&base.join(format!("{LOCAL_DB_FILE}-wal"))),
+        shm_size_bytes: file_len(&base.join(format!("{LOCAL_DB_FILE}-shm"))),
+    })
+}
+
 fn external_navigation_plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::<R>::new("external-navigation")
         .on_navigation(|webview, url| {
@@ -164,7 +191,8 @@ pub fn run() {
             greet,
             vault_password,
             backup_local_db,
-            remove_local_db_files
+            remove_local_db_files,
+            db_file_info
         ])
         .on_page_load(|webview, payload| {
             if webview.label() == "main" && matches!(payload.event(), PageLoadEvent::Finished) {

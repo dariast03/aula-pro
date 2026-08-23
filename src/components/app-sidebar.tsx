@@ -1,25 +1,15 @@
+import { Link } from "@tanstack/react-router"
 import {
-  LayoutDashboardIcon,
-  ListIcon,
-  ChartBarIcon,
   DatabaseZapIcon,
-  FolderIcon,
-  UsersIcon,
-  CameraIcon,
-  FileTextIcon,
-  Settings2Icon,
-  CircleHelpIcon,
-  SearchIcon,
-  DatabaseIcon,
-  FileChartColumnIcon,
-  FileIcon,
-  CommandIcon,
   FileSpreadsheetIcon,
+  FolderIcon,
   GraduationCapIcon,
+  LayoutDashboardIcon,
+  Settings2Icon,
+  UsersIcon,
 } from "lucide-react"
 import * as React from "react"
 
-import { NavDocuments } from "@/components/nav-documents"
 import { NavMain } from "@/components/nav-main"
 import { NavSecondary } from "@/components/nav-secondary"
 import { NavUser } from "@/components/nav-user"
@@ -32,39 +22,41 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { useWorkspaceContext } from "@/modules/shared"
 
-const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar:
-      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='24' fill='%23181f2a'/%3E%3Ccircle cx='48' cy='34' r='18' fill='%23f8fafc'/%3E%3Cpath d='M18 82c6-14 18-22 30-22s24 8 30 22' fill='%23f8fafc'/%3E%3C/svg%3E",
-  },
-  navMain: [
+const APP_NAME = "Aula Pro"
+
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const workspace = useWorkspaceContext()
+
+  const navMain = [
     {
-      title: "Dashboard",
-      url: "#",
+      title: "Panel",
+      url: "/",
       icon: <LayoutDashboardIcon />,
     },
     {
-      title: "Lifecycle",
-      url: "#",
-      icon: <ListIcon />,
-    },
-    {
-      title: "Analytics",
-      url: "#",
-      icon: <ChartBarIcon />,
-    },
-    {
-      title: "Projects",
-      url: "#",
+      title: "Cursos",
+      url: "/courses",
       icon: <FolderIcon />,
     },
     {
-      title: "Team",
-      url: "#",
+      title: "Estudiantes",
+      url: "/students",
       icon: <UsersIcon />,
+    },
+    {
+      title: "Calificaciones",
+      url: "/grades",
+      icon: <GraduationCapIcon />,
+    },
+  ]
+
+  const navSecondary = [
+    {
+      title: "Configuración",
+      url: "/settings",
+      icon: <Settings2Icon />,
     },
     {
       title: "Base de datos",
@@ -72,100 +64,12 @@ const data = {
       icon: <DatabaseZapIcon />,
     },
     {
-      title: "Hucre Demo",
+      title: "Hucre",
       url: "/hucre",
       icon: <FileSpreadsheetIcon />,
     },
-    {
-      title: "Calificaciones",
-      url: "/calificaciones",
-      icon: <GraduationCapIcon />,
-    },
-  ],
-  navClouds: [
-    {
-      title: "Capture",
-      icon: <CameraIcon />,
-      isActive: true,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Proposal",
-      icon: <FileTextIcon />,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Prompts",
-      icon: <FileTextIcon />,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
-    },
-  ],
-  navSecondary: [
-    {
-      title: "Settings",
-      url: "#",
-      icon: <Settings2Icon />,
-    },
-    {
-      title: "Get Help",
-      url: "#",
-      icon: <CircleHelpIcon />,
-    },
-    {
-      title: "Search",
-      url: "#",
-      icon: <SearchIcon />,
-    },
-  ],
-  documents: [
-    {
-      name: "Data Library",
-      url: "#",
-      icon: <DatabaseIcon />,
-    },
-    {
-      name: "Reports",
-      url: "#",
-      icon: <FileChartColumnIcon />,
-    },
-    {
-      name: "Word Assistant",
-      url: "#",
-      icon: <FileIcon />,
-    },
-  ],
-}
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  ]
+
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -173,21 +77,27 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton
               className="data-[slot=sidebar-menu-button]:p-1.5!"
-              render={<a href="#" />}
+              render={<Link to="/" />}
+              tooltip={APP_NAME}
             >
-              <CommandIcon className="size-5!" />
-              <span className="text-base font-semibold">Acme Inc.</span>
+              <GraduationCapIcon className="size-5!" />
+              <span className="text-base font-semibold">{APP_NAME}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
-        <NavDocuments items={data.documents} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+        <NavMain items={navMain} />
+        <NavSecondary items={navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser
+          user={{
+            name: workspace.data?.userName ?? "Docente",
+            email: workspace.data?.userEmail ?? "",
+            avatar: "",
+          }}
+        />
       </SidebarFooter>
     </Sidebar>
   )

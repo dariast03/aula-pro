@@ -43,6 +43,8 @@ import {
 import { trackedEmit, isTauri } from "@/lib/tauri"
 import { cn } from "@/lib/utils"
 
+import { DbDebugTab } from "./debug/db-debug-tab"
+
 type AppDiagnostics = {
   name: string | null
   version: string | null
@@ -181,7 +183,7 @@ type LocationState = {
 }
 
 type DebugPanelSide = "left" | "right" | "bottom"
-type DebugPanelTab = "overview" | "runtime" | "system" | "errors"
+type DebugPanelTab = "overview" | "runtime" | "system" | "db" | "errors"
 
 const MAX_LOG_ITEMS = 10
 const COLOR_SCHEME_QUERY = "(prefers-color-scheme: dark)"
@@ -243,7 +245,13 @@ function isDebugPanelSide(value: string): value is DebugPanelSide {
 }
 
 function isDebugPanelTab(value: string): value is DebugPanelTab {
-  return value === "overview" || value === "runtime" || value === "system" || value === "errors"
+  return (
+    value === "overview" ||
+    value === "runtime" ||
+    value === "system" ||
+    value === "db" ||
+    value === "errors"
+  )
 }
 
 function isTypingTarget(target: EventTarget | null) {
@@ -1456,7 +1464,7 @@ export function DebugPanel() {
         }}
         className="min-h-0 flex-1 gap-0 px-3"
       >
-        <TabsList className="-mx-3 grid h-9 w-[calc(100%+1.5rem)] grid-cols-4 justify-start border-y border-border/20 bg-muted p-0">
+        <TabsList className="-mx-3 grid h-9 w-[calc(100%+1.5rem)] grid-cols-5 justify-start border-y border-border/20 bg-muted p-0">
           <TabsTrigger
             value="overview"
             className="h-9 rounded-none border-r border-border/20 px-2 text-[12px] font-medium"
@@ -1479,6 +1487,12 @@ export function DebugPanel() {
             className="h-9 rounded-none border-r border-border/20 px-2 text-[12px] font-medium"
           >
             System
+          </TabsTrigger>
+          <TabsTrigger
+            value="db"
+            className="h-9 rounded-none border-r border-border/20 px-2 text-[12px] font-medium"
+          >
+            DB
           </TabsTrigger>
           <TabsTrigger value="errors" className="h-9 rounded-none px-2 text-[12px] font-medium">
             Errors
@@ -2174,6 +2188,16 @@ export function DebugPanel() {
           </div>
         </TabsContent>
 
+        <TabsContent
+          value="db"
+          className={cn(
+            "min-h-0 flex-1 pt-2",
+            isBottomDock ? "overflow-y-auto" : "overflow-hidden"
+          )}
+        >
+          <DbDebugTab isBottomDock={isBottomDock} />
+        </TabsContent>
+
         <TabsContent value="errors" className="min-h-0 flex-1 overflow-hidden pt-2">
           <div className="h-full overflow-y-auto pr-1">
             <DebugSection
@@ -2233,3 +2257,6 @@ export function DebugPanel() {
     </TooltipProvider>
   )
 }
+
+export { DebugSection, KeyValueGrid }
+export type { GridEntry }

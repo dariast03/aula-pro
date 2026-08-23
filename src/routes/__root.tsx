@@ -1,10 +1,12 @@
 import { TanStackDevtools } from "@tanstack/react-devtools"
+import { QueryClientProvider } from "@tanstack/react-query"
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 
 import { DebugPanel } from "../components/debug-panel"
 import { ExternalLinkGuard } from "../components/external-link-guard"
 import { Toaster } from "../components/ui/sonner"
+import { queryClient } from "../lib/query-client"
 
 import appCss from "../styles.css?url"
 
@@ -47,9 +49,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <main data-ui-scroll-container>
-          <ExternalLinkGuard />
-          {import.meta.env.DEV ? <DebugPanel /> : null}
-          {children}
+          <QueryClientProvider client={queryClient}>
+            <ExternalLinkGuard />
+            {import.meta.env.DEV ? <DebugPanel /> : null}
+            {children}
+          </QueryClientProvider>
         </main>
         <TanStackDevtools
           config={{

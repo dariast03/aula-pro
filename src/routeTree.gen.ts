@@ -10,8 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as CalificacionesRouteImport } from './routes/calificaciones'
+import { Route as CoursesRouteImport } from './routes/courses'
+import { Route as GradesRouteImport } from './routes/grades'
 import { Route as HucreRouteImport } from './routes/hucre'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as StudentsRouteImport } from './routes/students'
 import { Route as DbIndexRouteImport } from './routes/db/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -19,14 +23,34 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CalificacionesRoute = CalificacionesRouteImport.update({
-  id: '/calificaciones',
-  path: '/calificaciones',
+const CoursesRoute = CoursesRouteImport.update({
+  id: '/courses',
+  path: '/courses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GradesRoute = GradesRouteImport.update({
+  id: '/grades',
+  path: '/grades',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HucreRoute = HucreRouteImport.update({
   id: '/hucre',
   path: '/hucre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudentsRoute = StudentsRouteImport.update({
+  id: '/students',
+  path: '/students',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DbIndexRoute = DbIndexRouteImport.update({
@@ -37,35 +61,76 @@ const DbIndexRoute = DbIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/calificaciones': typeof CalificacionesRoute
+  '/courses': typeof CoursesRoute
+  '/grades': typeof GradesRoute
   '/hucre': typeof HucreRoute
+  '/onboarding': typeof OnboardingRoute
+  '/settings': typeof SettingsRoute
+  '/students': typeof StudentsRoute
   '/db/': typeof DbIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/calificaciones': typeof CalificacionesRoute
+  '/courses': typeof CoursesRoute
+  '/grades': typeof GradesRoute
   '/hucre': typeof HucreRoute
+  '/onboarding': typeof OnboardingRoute
+  '/settings': typeof SettingsRoute
+  '/students': typeof StudentsRoute
   '/db': typeof DbIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/calificaciones': typeof CalificacionesRoute
+  '/courses': typeof CoursesRoute
+  '/grades': typeof GradesRoute
   '/hucre': typeof HucreRoute
+  '/onboarding': typeof OnboardingRoute
+  '/settings': typeof SettingsRoute
+  '/students': typeof StudentsRoute
   '/db/': typeof DbIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/calificaciones' | '/hucre' | '/db/'
+  fullPaths:
+    | '/'
+    | '/courses'
+    | '/grades'
+    | '/hucre'
+    | '/onboarding'
+    | '/settings'
+    | '/students'
+    | '/db/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/calificaciones' | '/hucre' | '/db'
-  id: '__root__' | '/' | '/calificaciones' | '/hucre' | '/db/'
+  to:
+    | '/'
+    | '/courses'
+    | '/grades'
+    | '/hucre'
+    | '/onboarding'
+    | '/settings'
+    | '/students'
+    | '/db'
+  id:
+    | '__root__'
+    | '/'
+    | '/courses'
+    | '/grades'
+    | '/hucre'
+    | '/onboarding'
+    | '/settings'
+    | '/students'
+    | '/db/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CalificacionesRoute: typeof CalificacionesRoute
+  CoursesRoute: typeof CoursesRoute
+  GradesRoute: typeof GradesRoute
   HucreRoute: typeof HucreRoute
+  OnboardingRoute: typeof OnboardingRoute
+  SettingsRoute: typeof SettingsRoute
+  StudentsRoute: typeof StudentsRoute
   DbIndexRoute: typeof DbIndexRoute
 }
 
@@ -78,11 +143,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/calificaciones': {
-      id: '/calificaciones'
-      path: '/calificaciones'
-      fullPath: '/calificaciones'
-      preLoaderRoute: typeof CalificacionesRouteImport
+    '/courses': {
+      id: '/courses'
+      path: '/courses'
+      fullPath: '/courses'
+      preLoaderRoute: typeof CoursesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grades': {
+      id: '/grades'
+      path: '/grades'
+      fullPath: '/grades'
+      preLoaderRoute: typeof GradesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hucre': {
@@ -90,6 +162,27 @@ declare module '@tanstack/react-router' {
       path: '/hucre'
       fullPath: '/hucre'
       preLoaderRoute: typeof HucreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/students': {
+      id: '/students'
+      path: '/students'
+      fullPath: '/students'
+      preLoaderRoute: typeof StudentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/db/': {
@@ -104,8 +197,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CalificacionesRoute: CalificacionesRoute,
+  CoursesRoute: CoursesRoute,
+  GradesRoute: GradesRoute,
   HucreRoute: HucreRoute,
+  OnboardingRoute: OnboardingRoute,
+  SettingsRoute: SettingsRoute,
+  StudentsRoute: StudentsRoute,
   DbIndexRoute: DbIndexRoute,
 }
 export const routeTree = rootRouteImport
