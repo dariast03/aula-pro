@@ -9,6 +9,11 @@
     "log:default",
     "dialog:default",
     "fs:default",
+    "libsql:default",
+    {
+      "identifier": "libsql:allow-load",
+      "allow": [{ "path": "$APPDATA/com.dariast.aula.pro/**" }]
+    },
     {
       "identifier": "fs:allow-write-file",
       "allow": [

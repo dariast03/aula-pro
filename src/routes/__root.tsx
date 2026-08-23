@@ -4,6 +4,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 
 import { DebugPanel } from "../components/debug-panel"
 import { ExternalLinkGuard } from "../components/external-link-guard"
+import { Toaster } from "../components/ui/sonner"
 
 import appCss from "../styles.css?url"
 
@@ -62,6 +63,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           ]}
         />
         <Scripts />
+        <Toaster />
       </body>
     </html>
   )

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CalificacionesRouteImport } from './routes/calificaciones'
 import { Route as HucreRouteImport } from './routes/hucre'
+import { Route as DbIndexRouteImport } from './routes/db/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const HucreRoute = HucreRouteImport.update({
   path: '/hucre',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DbIndexRoute = DbIndexRouteImport.update({
+  id: '/db/',
+  path: '/db/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/calificaciones': typeof CalificacionesRoute
   '/hucre': typeof HucreRoute
+  '/db/': typeof DbIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/calificaciones': typeof CalificacionesRoute
   '/hucre': typeof HucreRoute
+  '/db': typeof DbIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/calificaciones': typeof CalificacionesRoute
   '/hucre': typeof HucreRoute
+  '/db/': typeof DbIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/calificaciones' | '/hucre'
+  fullPaths: '/' | '/calificaciones' | '/hucre' | '/db/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/calificaciones' | '/hucre'
-  id: '__root__' | '/' | '/calificaciones' | '/hucre'
+  to: '/' | '/calificaciones' | '/hucre' | '/db'
+  id: '__root__' | '/' | '/calificaciones' | '/hucre' | '/db/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CalificacionesRoute: typeof CalificacionesRoute
   HucreRoute: typeof HucreRoute
+  DbIndexRoute: typeof DbIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HucreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/db/': {
+      id: '/db/'
+      path: '/db'
+      fullPath: '/db/'
+      preLoaderRoute: typeof DbIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CalificacionesRoute: CalificacionesRoute,
   HucreRoute: HucreRoute,
+  DbIndexRoute: DbIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

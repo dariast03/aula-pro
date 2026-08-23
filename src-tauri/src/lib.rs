@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use tauri::webview::PageLoadEvent;
 use tauri_plugin_log::{Target, TargetKind};
 use tauri_plugin_opener::OpenerExt;
@@ -5,6 +7,24 @@ use tauri_plugin_opener::OpenerExt;
 #[tauri::command]
 fn greet(name: &str) -> String {
     format!("Hello, {}! You've been greeted from Rust!", name)
+}
+
+const APP_IDENTIFIER: &str = "com.dariast.aula.pro";
+
+fn database_base_path() -> PathBuf {
+    let path = dirs::data_dir()
+        .map(|dir| dir.join(APP_IDENTIFIER))
+        .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+
+    if let Err(err) = std::fs::create_dir_all(&path) {
+        eprintln!(
+            "libsql: no se pudo crear el directorio de bases de datos {} ({err})",
+            path.display()
+        );
+    }
+    eprintln!("libsql base_path: {}", path.display());
+
+    path
 }
 
 fn external_navigation_plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
@@ -39,6 +59,12 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(
+            tauri_plugin_libsql::init_with_config(tauri_plugin_libsql::Config {
+                base_path: Some(database_base_path()),
+                encryption: None,
+            }),
+        )
         .plugin(
             tauri_plugin_log::Builder::new()
                 .targets([

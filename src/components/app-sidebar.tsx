@@ -2,6 +2,7 @@ import {
   LayoutDashboardIcon,
   ListIcon,
   ChartBarIcon,
+  DatabaseZapIcon,
   FolderIcon,
   UsersIcon,
   CameraIcon,
@@ -64,6 +65,11 @@ const data = {
       title: "Team",
       url: "#",
       icon: <UsersIcon />,
+    },
+    {
+      title: "Base de datos",
+      url: "/db",
+      icon: <DatabaseZapIcon />,
     },
     {
       title: "Hucre Demo",
