@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { resetLocalDatabase } from "@/lib/db"
 import { formatDbError } from "@/lib/db/errors"
+import { useSessionStore } from "@/lib/stores/session"
 import { AppShell } from "@/modules/shared"
 
 interface DbFileInfo {
@@ -58,6 +59,7 @@ function StorageCard() {
     setResetting(true)
     try {
       await resetLocalDatabase()
+      useSessionStore.getState().clearSession()
       queryClient.clear()
       toast.success("Base de datos reiniciada desde cero")
     } catch (err) {

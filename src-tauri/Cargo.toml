@@ -28,6 +28,7 @@ tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 dirs = "6"
 tauri-plugin-libsql = "0.1.0"
+tauri-plugin-zustand = "1"
 
 
 [profile.dev]

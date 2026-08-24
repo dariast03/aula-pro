@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { collectDatabaseDiagnostics, resetLocalDatabase, type DatabaseDiagnostics } from "@/lib/db"
 import { formatDbError } from "@/lib/db/errors"
+import { useSessionStore } from "@/lib/stores/session"
 import { isTauri } from "@/lib/tauri"
 
 interface DbFileInfo {
@@ -82,6 +83,7 @@ export function DbDebugTab({ isBottomDock }: { isBottomDock: boolean }) {
     setResetting(true)
     try {
       await resetLocalDatabase()
+      useSessionStore.getState().clearSession()
       queryClientRef.clear()
       toast.success("Base de datos reiniciada desde cero")
       await refresh()

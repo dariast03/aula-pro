@@ -1,14 +1,7 @@
 import { asc, eq } from "drizzle-orm"
 
 import { runDb } from "@/lib/db/run-db"
-import {
-  ACTIVE_PERIOD_SETTING_KEY,
-  appSettings,
-  periods,
-  tenantProfiles,
-  tenants,
-  users,
-} from "@/lib/db/schema"
+import { periods, tenantProfiles, tenants, users } from "@/lib/db/schema"
 
 export interface OnboardingStatus {
   onboarded: boolean
@@ -36,7 +29,9 @@ export interface WorkspaceContext {
   periodEndDate: string | null
 }
 
-export async function fetchWorkspaceContext(): Promise<WorkspaceContext> {
+export async function fetchWorkspaceContext(
+  activePeriodId: number | null
+): Promise<WorkspaceContext> {
   return runDb(async (db) => {
     const tenantRows = await db.select().from(tenants).limit(1)
     const tenant = tenantRows[0]
@@ -51,20 +46,14 @@ export async function fetchWorkspaceContext(): Promise<WorkspaceContext> {
       .limit(1)
     const userRows = await db.select().from(users).limit(1)
 
-    const settingRows = await db
-      .select()
-      .from(appSettings)
-      .where(eq(appSettings.key, ACTIVE_PERIOD_SETTING_KEY))
-      .limit(1)
-    const setting = settingRows[0]
-
     let period: typeof periods.$inferSelect | undefined
-    if (setting) {
-      const periodId = Number(setting.value)
-      if (Number.isInteger(periodId)) {
-        const periodRows = await db.select().from(periods).where(eq(periods.id, periodId)).limit(1)
-        period = periodRows[0]
-      }
+    if (activePeriodId !== null) {
+      const periodRows = await db
+        .select()
+        .from(periods)
+        .where(eq(periods.id, activePeriodId))
+        .limit(1)
+      period = periodRows[0]
     }
 
     return {
@@ -100,17 +89,5 @@ export async function listPeriods(): Promise<PeriodSummary[]> {
       })
       .from(periods)
       .orderBy(asc(periods.startDate), asc(periods.name))
-  })
-}
-
-export async function setActivePeriod(periodId: number): Promise<void> {
-  await runDb(async (db) => {
-    await db
-      .insert(appSettings)
-      .values({ key: ACTIVE_PERIOD_SETTING_KEY, value: String(periodId) })
-      .onConflictDoUpdate({
-        target: appSettings.key,
-        set: { value: String(periodId) },
-      })
   })
 }

@@ -154,6 +154,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_zustand::init())
         .plugin(external_navigation_plugin())
         .invoke_handler(tauri::generate_handler![
             greet,

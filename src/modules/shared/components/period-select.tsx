@@ -1,4 +1,4 @@
-import { toast } from "sonner"
+import { useEffect, useMemo } from "react"
 
 import {
   Select,
@@ -7,31 +7,37 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { formatDbError } from "@/lib/db/errors"
+import { useSessionStore } from "@/lib/stores/session"
 
-import { useActivatePeriod } from "../hooks/use-activate-period"
 import { usePeriods } from "../hooks/use-periods"
 import { useWorkspaceContext } from "../hooks/use-workspace-context"
 
 export function PeriodSelect() {
   const workspace = useWorkspaceContext()
   const periodsQuery = usePeriods()
-  const activate = useActivatePeriod()
+  const setActivePeriodId = useSessionStore((state) => state.setActivePeriodId)
 
-  if (!workspace.data) return null
+  const periods = useMemo(() => periodsQuery.data ?? [], [periodsQuery.data])
+  const currentPeriodId = workspace.data?.periodId ?? null
 
-  const periods = periodsQuery.data ?? []
-  if (periods.length === 0) return null
+  // Primera vez con períodos creados y ninguno elegido: toma el más reciente.
+  useEffect(() => {
+    if (periodsQuery.isPending || periods.length === 0) return
+    if (!workspace.data || workspace.data.periodId !== null) return
+    const latest = periods[periods.length - 1]
+    if (latest) setActivePeriodId(latest.id)
+  }, [periods, periodsQuery.isPending, workspace.data, setActivePeriodId])
+
+  if (!workspace.data || periods.length === 0) return null
 
   return (
     <Select
-      value={workspace.data.periodId === null ? undefined : String(workspace.data.periodId)}
-      onValueChange={(value) =>
-        activate.mutate(Number(value), {
-          onError: (error) => toast.error(formatDbError(error)),
-        })
-      }
-      disabled={activate.isPending}
+      value={currentPeriodId === null ? undefined : String(currentPeriodId)}
+      onValueChange={(value) => {
+        const periodId = Number(value)
+        if (Number.isInteger(periodId)) setActivePeriodId(periodId)
+      }}
+      disabled={periodsQuery.isPending}
     >
       <SelectTrigger size="sm" className="w-44 border-none bg-muted/60 shadow-none">
         <SelectValue placeholder="Sin período">

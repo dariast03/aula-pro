@@ -1,7 +1,5 @@
 import { runDb } from "@/lib/db/run-db"
 import {
-  ACTIVE_PERIOD_SETTING_KEY,
-  appSettings,
   attendanceStatuses,
   DEFAULT_ATTENDANCE_STATUS_NAMES,
   DEFAULT_ENROLLMENT_STATUS_NAMES,
@@ -16,8 +14,16 @@ import {
 
 import type { CompleteOnboardingInput } from "./types"
 
-export async function completeOnboarding(input: CompleteOnboardingInput): Promise<void> {
-  await runDb(async (db) => {
+export interface CompleteOnboardingResult {
+  userId: number
+  tenantId: number
+  firstPeriodId: number | null
+}
+
+export async function completeOnboarding(
+  input: CompleteOnboardingInput
+): Promise<CompleteOnboardingResult> {
+  return runDb(async (db) => {
     const insertedUsers = await db
       .insert(users)
       .values({
@@ -48,7 +54,7 @@ export async function completeOnboarding(input: CompleteOnboardingInput): Promis
       role: membershipRoleValues.teacher,
     })
 
-    let activePeriodId: number | undefined
+    let firstPeriodId: number | null = null
     for (const period of input.periods) {
       const insertedPeriods = await db
         .insert(periods)
@@ -61,7 +67,7 @@ export async function completeOnboarding(input: CompleteOnboardingInput): Promis
         .returning({ id: periods.id })
       const periodId = insertedPeriods[0]?.id
       if (periodId === undefined) throw new Error("no se pudo crear un período")
-      activePeriodId ??= periodId
+      firstPeriodId ??= periodId
     }
 
     await db
@@ -71,14 +77,6 @@ export async function completeOnboarding(input: CompleteOnboardingInput): Promis
       .insert(attendanceStatuses)
       .values(DEFAULT_ATTENDANCE_STATUS_NAMES.map((name) => ({ tenantId, name })))
 
-    if (activePeriodId !== undefined) {
-      await db
-        .insert(appSettings)
-        .values({ key: ACTIVE_PERIOD_SETTING_KEY, value: String(activePeriodId) })
-        .onConflictDoUpdate({
-          target: appSettings.key,
-          set: { value: String(activePeriodId) },
-        })
-    }
+    return { userId, tenantId, firstPeriodId }
   })
 }
