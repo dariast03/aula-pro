@@ -189,7 +189,10 @@ export const enrollmentStatuses = sqliteTable(
     name: text("name").notNull(),
     createdAt: createdAt(),
   },
-  (t) => [index("enrollment_statuses_tenant_idx").on(t.tenantId)]
+  (t) => [
+    index("enrollment_statuses_tenant_idx").on(t.tenantId),
+    uniqueIndex("enrollment_statuses_tenant_name_uq").on(t.tenantId, t.name),
+  ]
 )
 
 export type EnrollmentStatus = typeof enrollmentStatuses.$inferSelect
@@ -228,9 +231,15 @@ export const attendanceStatuses = sqliteTable(
       .notNull()
       .references(() => tenants.id),
     name: text("name").notNull(),
+    shortName: text("short_name"),
+    color: text("color"),
+    sortOrder: integer("sort_order").notNull().default(0),
     createdAt: createdAt(),
   },
-  (t) => [index("attendance_statuses_tenant_idx").on(t.tenantId)]
+  (t) => [
+    index("attendance_statuses_tenant_idx").on(t.tenantId),
+    uniqueIndex("attendance_statuses_tenant_name_uq").on(t.tenantId, t.name),
+  ]
 )
 
 export type AttendanceStatus = typeof attendanceStatuses.$inferSelect
@@ -268,11 +277,16 @@ export type NewAppSetting = typeof appSettings.$inferInsert
 
 export const ACTIVE_PERIOD_SETTING_KEY = "active_period_id"
 
-export const DEFAULT_ENROLLMENT_STATUS_NAMES = ["Activo", "Retirado"] as const
+export const DEFAULT_ENROLLMENT_STATUS_NAMES = [
+  "Activo",
+  "Promovido",
+  "Reprobado",
+  "No Incorporado",
+] as const
 
-export const DEFAULT_ATTENDANCE_STATUS_NAMES = [
-  "Presente",
-  "Ausente",
-  "Tarde",
-  "Justificado",
+export const DEFAULT_ATTENDANCE_STATUSES = [
+  { name: "Presente", shortName: "P", color: "#22c55e", sortOrder: 0 },
+  { name: "Falta", shortName: "F", color: "#ef4444", sortOrder: 1 },
+  { name: "Retraso", shortName: "R", color: "#f59e0b", sortOrder: 2 },
+  { name: "Licencia", shortName: "L", color: "#3b82f6", sortOrder: 3 },
 ] as const

@@ -67,6 +67,54 @@ export const Route = createFileRoute("/<module>")({
 })
 ```
 
+### If the module has sub-routes (layout + children)
+
+Use a folder. Layout goes in `route.tsx` inside the folder — never as a sibling with dot-notation:
+
+```
+src/routes/<module>/
+├── index.tsx            → /<module>/ (list page)
+└── $itemId/
+    ├── route.tsx        → /<module>/$itemId (layout, Outlet)
+    ├── index.tsx        → /<module>/$itemId/ (overview)
+    ├── attendance.tsx   → /<module>/$itemId/attendance
+    └── settings.tsx     → /<module>/$itemId/settings
+```
+
+Layout file (`src/routes/<module>/$itemId/route.tsx`):
+
+```tsx
+import { createFileRoute, Outlet } from "@tanstack/react-router"
+import { ModuleItemLayout } from "@/modules/<module>/components/module-item-layout"
+
+export const Route = createFileRoute("/<module>/$itemId")({
+  component: ModuleItemLayoutRoute,
+})
+
+function ModuleItemLayoutRoute() {
+  return (
+    <ModuleItemLayout>
+      <Outlet />
+    </ModuleItemLayout>
+  )
+}
+```
+
+Child file (`src/routes/<module>/$itemId/attendance.tsx`):
+
+```tsx
+import { createFileRoute } from "@tanstack/react-router"
+import { ModuleItemAttendancePage } from "@/modules/<module>/pages"
+
+export const Route = createFileRoute("/<module>/$itemId/attendance")({
+  component: ModuleItemAttendancePage,
+})
+```
+
+**Never do this:**
+- `$itemId.attendance.tsx` (dot-notation flat files)
+- `$itemId.tsx` as layout alongside `$itemId/` folder (naming conflict)
+
 ## 5. Table feature (for list/CRUD modules)
 
 Load the `reui-data-grid` skill for grid details, filters, and the copy-from-qranza workflow. Reference the full live example at `C:\Users\Dante\Developer\qranza-pos\apps\saas\modules\catalog\categories\index\`.

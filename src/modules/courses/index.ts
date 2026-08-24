@@ -1,1 +1,1 @@
-export { CoursesPage } from "@/modules/courses/pages"
+export { CoursesIndexPage } from "./pages"

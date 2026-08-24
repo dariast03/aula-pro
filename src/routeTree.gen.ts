@@ -10,24 +10,28 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as CoursesRouteImport } from './routes/courses'
 import { Route as GradesRouteImport } from './routes/grades'
 import { Route as HucreRouteImport } from './routes/hucre'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StudentsRouteImport } from './routes/students'
+import { Route as CoursesIndexRouteImport } from './routes/courses/index'
+import { Route as CoursesCourseIdRouteRouteImport } from './routes/courses/$courseId/route'
 import { Route as DbIndexRouteImport } from './routes/db/index'
+import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as SettingsAttendanceRouteImport } from './routes/settings/attendance'
 import { Route as SubjectsIndexRouteImport } from './routes/subjects/index'
 import { Route as SubjectsCategoryIdRouteImport } from './routes/subjects/$categoryId'
+import { Route as CoursesCourseIdIndexRouteImport } from './routes/courses/$courseId/index'
+import { Route as CoursesCourseIdAddStudentsRouteImport } from './routes/courses/$courseId/add-students'
+import { Route as CoursesCourseIdAttendanceRouteImport } from './routes/courses/$courseId/attendance'
+import { Route as CoursesCourseIdGradesRouteImport } from './routes/courses/$courseId/grades'
+import { Route as CoursesCourseIdReportsRouteImport } from './routes/courses/$courseId/reports'
+import { Route as CoursesCourseIdSettingsRouteImport } from './routes/courses/$courseId/settings'
+import { Route as CoursesCourseIdStudentsRouteImport } from './routes/courses/$courseId/students'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CoursesRoute = CoursesRouteImport.update({
-  id: '/courses',
-  path: '/courses',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GradesRoute = GradesRouteImport.update({
@@ -45,19 +49,34 @@ const OnboardingRoute = OnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const StudentsRoute = StudentsRouteImport.update({
   id: '/students',
   path: '/students',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CoursesIndexRoute = CoursesIndexRouteImport.update({
+  id: '/courses/',
+  path: '/courses/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursesCourseIdRouteRoute = CoursesCourseIdRouteRouteImport.update({
+  id: '/courses/$courseId',
+  path: '/courses/$courseId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DbIndexRoute = DbIndexRouteImport.update({
   id: '/db/',
   path: '/db/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsAttendanceRoute = SettingsAttendanceRouteImport.update({
+  id: '/settings/attendance',
+  path: '/settings/attendance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubjectsIndexRoute = SubjectsIndexRouteImport.update({
@@ -70,93 +89,184 @@ const SubjectsCategoryIdRoute = SubjectsCategoryIdRouteImport.update({
   path: '/subjects/$categoryId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CoursesCourseIdIndexRoute = CoursesCourseIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CoursesCourseIdRouteRoute,
+} as any)
+const CoursesCourseIdAddStudentsRoute =
+  CoursesCourseIdAddStudentsRouteImport.update({
+    id: '/add-students',
+    path: '/add-students',
+    getParentRoute: () => CoursesCourseIdRouteRoute,
+  } as any)
+const CoursesCourseIdAttendanceRoute =
+  CoursesCourseIdAttendanceRouteImport.update({
+    id: '/attendance',
+    path: '/attendance',
+    getParentRoute: () => CoursesCourseIdRouteRoute,
+  } as any)
+const CoursesCourseIdGradesRoute = CoursesCourseIdGradesRouteImport.update({
+  id: '/grades',
+  path: '/grades',
+  getParentRoute: () => CoursesCourseIdRouteRoute,
+} as any)
+const CoursesCourseIdReportsRoute = CoursesCourseIdReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => CoursesCourseIdRouteRoute,
+} as any)
+const CoursesCourseIdSettingsRoute = CoursesCourseIdSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => CoursesCourseIdRouteRoute,
+} as any)
+const CoursesCourseIdStudentsRoute = CoursesCourseIdStudentsRouteImport.update({
+  id: '/students',
+  path: '/students',
+  getParentRoute: () => CoursesCourseIdRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/courses': typeof CoursesRoute
   '/grades': typeof GradesRoute
   '/hucre': typeof HucreRoute
   '/onboarding': typeof OnboardingRoute
-  '/settings': typeof SettingsRoute
   '/students': typeof StudentsRoute
+  '/courses/$courseId': typeof CoursesCourseIdRouteRouteWithChildren
+  '/settings/attendance': typeof SettingsAttendanceRoute
   '/subjects/$categoryId': typeof SubjectsCategoryIdRoute
+  '/courses/': typeof CoursesIndexRoute
   '/db/': typeof DbIndexRoute
+  '/settings/': typeof SettingsIndexRoute
   '/subjects/': typeof SubjectsIndexRoute
+  '/courses/$courseId/add-students': typeof CoursesCourseIdAddStudentsRoute
+  '/courses/$courseId/attendance': typeof CoursesCourseIdAttendanceRoute
+  '/courses/$courseId/grades': typeof CoursesCourseIdGradesRoute
+  '/courses/$courseId/reports': typeof CoursesCourseIdReportsRoute
+  '/courses/$courseId/settings': typeof CoursesCourseIdSettingsRoute
+  '/courses/$courseId/students': typeof CoursesCourseIdStudentsRoute
+  '/courses/$courseId/': typeof CoursesCourseIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/courses': typeof CoursesRoute
   '/grades': typeof GradesRoute
   '/hucre': typeof HucreRoute
   '/onboarding': typeof OnboardingRoute
-  '/settings': typeof SettingsRoute
   '/students': typeof StudentsRoute
+  '/settings/attendance': typeof SettingsAttendanceRoute
   '/subjects/$categoryId': typeof SubjectsCategoryIdRoute
+  '/courses': typeof CoursesIndexRoute
   '/db': typeof DbIndexRoute
+  '/settings': typeof SettingsIndexRoute
   '/subjects': typeof SubjectsIndexRoute
+  '/courses/$courseId/add-students': typeof CoursesCourseIdAddStudentsRoute
+  '/courses/$courseId/attendance': typeof CoursesCourseIdAttendanceRoute
+  '/courses/$courseId/grades': typeof CoursesCourseIdGradesRoute
+  '/courses/$courseId/reports': typeof CoursesCourseIdReportsRoute
+  '/courses/$courseId/settings': typeof CoursesCourseIdSettingsRoute
+  '/courses/$courseId/students': typeof CoursesCourseIdStudentsRoute
+  '/courses/$courseId': typeof CoursesCourseIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/courses': typeof CoursesRoute
   '/grades': typeof GradesRoute
   '/hucre': typeof HucreRoute
   '/onboarding': typeof OnboardingRoute
-  '/settings': typeof SettingsRoute
   '/students': typeof StudentsRoute
+  '/courses/$courseId': typeof CoursesCourseIdRouteRouteWithChildren
+  '/settings/attendance': typeof SettingsAttendanceRoute
   '/subjects/$categoryId': typeof SubjectsCategoryIdRoute
+  '/courses/': typeof CoursesIndexRoute
   '/db/': typeof DbIndexRoute
+  '/settings/': typeof SettingsIndexRoute
   '/subjects/': typeof SubjectsIndexRoute
+  '/courses/$courseId/add-students': typeof CoursesCourseIdAddStudentsRoute
+  '/courses/$courseId/attendance': typeof CoursesCourseIdAttendanceRoute
+  '/courses/$courseId/grades': typeof CoursesCourseIdGradesRoute
+  '/courses/$courseId/reports': typeof CoursesCourseIdReportsRoute
+  '/courses/$courseId/settings': typeof CoursesCourseIdSettingsRoute
+  '/courses/$courseId/students': typeof CoursesCourseIdStudentsRoute
+  '/courses/$courseId/': typeof CoursesCourseIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/courses'
     | '/grades'
     | '/hucre'
     | '/onboarding'
-    | '/settings'
     | '/students'
+    | '/courses/$courseId'
+    | '/settings/attendance'
     | '/subjects/$categoryId'
+    | '/courses/'
     | '/db/'
+    | '/settings/'
     | '/subjects/'
+    | '/courses/$courseId/add-students'
+    | '/courses/$courseId/attendance'
+    | '/courses/$courseId/grades'
+    | '/courses/$courseId/reports'
+    | '/courses/$courseId/settings'
+    | '/courses/$courseId/students'
+    | '/courses/$courseId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/courses'
     | '/grades'
     | '/hucre'
     | '/onboarding'
-    | '/settings'
     | '/students'
+    | '/settings/attendance'
     | '/subjects/$categoryId'
+    | '/courses'
     | '/db'
+    | '/settings'
     | '/subjects'
+    | '/courses/$courseId/add-students'
+    | '/courses/$courseId/attendance'
+    | '/courses/$courseId/grades'
+    | '/courses/$courseId/reports'
+    | '/courses/$courseId/settings'
+    | '/courses/$courseId/students'
+    | '/courses/$courseId'
   id:
     | '__root__'
     | '/'
-    | '/courses'
     | '/grades'
     | '/hucre'
     | '/onboarding'
-    | '/settings'
     | '/students'
+    | '/courses/$courseId'
+    | '/settings/attendance'
     | '/subjects/$categoryId'
+    | '/courses/'
     | '/db/'
+    | '/settings/'
     | '/subjects/'
+    | '/courses/$courseId/add-students'
+    | '/courses/$courseId/attendance'
+    | '/courses/$courseId/grades'
+    | '/courses/$courseId/reports'
+    | '/courses/$courseId/settings'
+    | '/courses/$courseId/students'
+    | '/courses/$courseId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CoursesRoute: typeof CoursesRoute
   GradesRoute: typeof GradesRoute
   HucreRoute: typeof HucreRoute
   OnboardingRoute: typeof OnboardingRoute
-  SettingsRoute: typeof SettingsRoute
   StudentsRoute: typeof StudentsRoute
+  CoursesCourseIdRouteRoute: typeof CoursesCourseIdRouteRouteWithChildren
+  SettingsAttendanceRoute: typeof SettingsAttendanceRoute
   SubjectsCategoryIdRoute: typeof SubjectsCategoryIdRoute
+  CoursesIndexRoute: typeof CoursesIndexRoute
   DbIndexRoute: typeof DbIndexRoute
+  SettingsIndexRoute: typeof SettingsIndexRoute
   SubjectsIndexRoute: typeof SubjectsIndexRoute
 }
 
@@ -167,13 +277,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/courses': {
-      id: '/courses'
-      path: '/courses'
-      fullPath: '/courses'
-      preLoaderRoute: typeof CoursesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/grades': {
@@ -197,13 +300,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/students': {
       id: '/students'
       path: '/students'
@@ -211,11 +307,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/courses/': {
+      id: '/courses/'
+      path: '/courses'
+      fullPath: '/courses/'
+      preLoaderRoute: typeof CoursesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/$courseId': {
+      id: '/courses/$courseId'
+      path: '/courses/$courseId'
+      fullPath: '/courses/$courseId'
+      preLoaderRoute: typeof CoursesCourseIdRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/db/': {
       id: '/db/'
       path: '/db'
       fullPath: '/db/'
       preLoaderRoute: typeof DbIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/': {
+      id: '/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/attendance': {
+      id: '/settings/attendance'
+      path: '/settings/attendance'
+      fullPath: '/settings/attendance'
+      preLoaderRoute: typeof SettingsAttendanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/subjects/': {
@@ -232,19 +356,93 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubjectsCategoryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/courses/$courseId/': {
+      id: '/courses/$courseId/'
+      path: '/'
+      fullPath: '/courses/$courseId/'
+      preLoaderRoute: typeof CoursesCourseIdIndexRouteImport
+      parentRoute: typeof CoursesCourseIdRouteRoute
+    }
+    '/courses/$courseId/add-students': {
+      id: '/courses/$courseId/add-students'
+      path: '/add-students'
+      fullPath: '/courses/$courseId/add-students'
+      preLoaderRoute: typeof CoursesCourseIdAddStudentsRouteImport
+      parentRoute: typeof CoursesCourseIdRouteRoute
+    }
+    '/courses/$courseId/attendance': {
+      id: '/courses/$courseId/attendance'
+      path: '/attendance'
+      fullPath: '/courses/$courseId/attendance'
+      preLoaderRoute: typeof CoursesCourseIdAttendanceRouteImport
+      parentRoute: typeof CoursesCourseIdRouteRoute
+    }
+    '/courses/$courseId/grades': {
+      id: '/courses/$courseId/grades'
+      path: '/grades'
+      fullPath: '/courses/$courseId/grades'
+      preLoaderRoute: typeof CoursesCourseIdGradesRouteImport
+      parentRoute: typeof CoursesCourseIdRouteRoute
+    }
+    '/courses/$courseId/reports': {
+      id: '/courses/$courseId/reports'
+      path: '/reports'
+      fullPath: '/courses/$courseId/reports'
+      preLoaderRoute: typeof CoursesCourseIdReportsRouteImport
+      parentRoute: typeof CoursesCourseIdRouteRoute
+    }
+    '/courses/$courseId/settings': {
+      id: '/courses/$courseId/settings'
+      path: '/settings'
+      fullPath: '/courses/$courseId/settings'
+      preLoaderRoute: typeof CoursesCourseIdSettingsRouteImport
+      parentRoute: typeof CoursesCourseIdRouteRoute
+    }
+    '/courses/$courseId/students': {
+      id: '/courses/$courseId/students'
+      path: '/students'
+      fullPath: '/courses/$courseId/students'
+      preLoaderRoute: typeof CoursesCourseIdStudentsRouteImport
+      parentRoute: typeof CoursesCourseIdRouteRoute
+    }
   }
 }
 
+interface CoursesCourseIdRouteRouteChildren {
+  CoursesCourseIdAddStudentsRoute: typeof CoursesCourseIdAddStudentsRoute
+  CoursesCourseIdAttendanceRoute: typeof CoursesCourseIdAttendanceRoute
+  CoursesCourseIdGradesRoute: typeof CoursesCourseIdGradesRoute
+  CoursesCourseIdReportsRoute: typeof CoursesCourseIdReportsRoute
+  CoursesCourseIdSettingsRoute: typeof CoursesCourseIdSettingsRoute
+  CoursesCourseIdStudentsRoute: typeof CoursesCourseIdStudentsRoute
+  CoursesCourseIdIndexRoute: typeof CoursesCourseIdIndexRoute
+}
+
+const CoursesCourseIdRouteRouteChildren: CoursesCourseIdRouteRouteChildren = {
+  CoursesCourseIdAddStudentsRoute: CoursesCourseIdAddStudentsRoute,
+  CoursesCourseIdAttendanceRoute: CoursesCourseIdAttendanceRoute,
+  CoursesCourseIdGradesRoute: CoursesCourseIdGradesRoute,
+  CoursesCourseIdReportsRoute: CoursesCourseIdReportsRoute,
+  CoursesCourseIdSettingsRoute: CoursesCourseIdSettingsRoute,
+  CoursesCourseIdStudentsRoute: CoursesCourseIdStudentsRoute,
+  CoursesCourseIdIndexRoute: CoursesCourseIdIndexRoute,
+}
+
+const CoursesCourseIdRouteRouteWithChildren =
+  CoursesCourseIdRouteRoute._addFileChildren(CoursesCourseIdRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CoursesRoute: CoursesRoute,
   GradesRoute: GradesRoute,
   HucreRoute: HucreRoute,
   OnboardingRoute: OnboardingRoute,
-  SettingsRoute: SettingsRoute,
   StudentsRoute: StudentsRoute,
+  CoursesCourseIdRouteRoute: CoursesCourseIdRouteRouteWithChildren,
+  SettingsAttendanceRoute: SettingsAttendanceRoute,
   SubjectsCategoryIdRoute: SubjectsCategoryIdRoute,
+  CoursesIndexRoute: CoursesIndexRoute,
   DbIndexRoute: DbIndexRoute,
+  SettingsIndexRoute: SettingsIndexRoute,
   SubjectsIndexRoute: SubjectsIndexRoute,
 }
 export const routeTree = rootRouteImport

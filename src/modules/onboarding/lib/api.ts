@@ -1,7 +1,7 @@
 import { runDb } from "@/lib/db/run-db"
 import {
   attendanceStatuses,
-  DEFAULT_ATTENDANCE_STATUS_NAMES,
+  DEFAULT_ATTENDANCE_STATUSES,
   DEFAULT_ENROLLMENT_STATUS_NAMES,
   enrollmentStatuses,
   membershipRoleValues,
@@ -73,9 +73,15 @@ export async function completeOnboarding(
     await db
       .insert(enrollmentStatuses)
       .values(DEFAULT_ENROLLMENT_STATUS_NAMES.map((name) => ({ tenantId, name })))
-    await db
-      .insert(attendanceStatuses)
-      .values(DEFAULT_ATTENDANCE_STATUS_NAMES.map((name) => ({ tenantId, name })))
+    await db.insert(attendanceStatuses).values(
+      DEFAULT_ATTENDANCE_STATUSES.map((status) => ({
+        tenantId,
+        name: status.name,
+        shortName: status.shortName,
+        color: status.color,
+        sortOrder: status.sortOrder,
+      }))
+    )
 
     return { userId, tenantId, firstPeriodId }
   })

@@ -1,1 +1,0 @@
-ALTER TABLE `course_category` ADD `color` text;
