@@ -32,7 +32,7 @@ export function PeriodSelect() {
 
   return (
     <Select
-      value={currentPeriodId === null ? undefined : String(currentPeriodId)}
+      value={currentPeriodId === null ? null : String(currentPeriodId)}
       onValueChange={(value) => {
         const periodId = Number(value)
         if (Number.isInteger(periodId)) setActivePeriodId(periodId)

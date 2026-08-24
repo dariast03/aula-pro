@@ -14,6 +14,8 @@ import { Route as GradesRouteImport } from './routes/grades'
 import { Route as HucreRouteImport } from './routes/hucre'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as StudentsRouteImport } from './routes/students'
+import { Route as AttendanceCalendarRouteImport } from './routes/attendance/calendar'
+import { Route as AttendanceSettingsRouteImport } from './routes/attendance/settings'
 import { Route as CoursesIndexRouteImport } from './routes/courses/index'
 import { Route as CoursesCourseIdRouteRouteImport } from './routes/courses/$courseId/route'
 import { Route as DbIndexRouteImport } from './routes/db/index'
@@ -52,6 +54,16 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const StudentsRoute = StudentsRouteImport.update({
   id: '/students',
   path: '/students',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AttendanceCalendarRoute = AttendanceCalendarRouteImport.update({
+  id: '/attendance/calendar',
+  path: '/attendance/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AttendanceSettingsRoute = AttendanceSettingsRouteImport.update({
+  id: '/attendance/settings',
+  path: '/attendance/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoursesIndexRoute = CoursesIndexRouteImport.update({
@@ -134,6 +146,8 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/students': typeof StudentsRoute
   '/courses/$courseId': typeof CoursesCourseIdRouteRouteWithChildren
+  '/attendance/calendar': typeof AttendanceCalendarRoute
+  '/attendance/settings': typeof AttendanceSettingsRoute
   '/settings/attendance': typeof SettingsAttendanceRoute
   '/subjects/$categoryId': typeof SubjectsCategoryIdRoute
   '/courses/': typeof CoursesIndexRoute
@@ -154,6 +168,8 @@ export interface FileRoutesByTo {
   '/hucre': typeof HucreRoute
   '/onboarding': typeof OnboardingRoute
   '/students': typeof StudentsRoute
+  '/attendance/calendar': typeof AttendanceCalendarRoute
+  '/attendance/settings': typeof AttendanceSettingsRoute
   '/settings/attendance': typeof SettingsAttendanceRoute
   '/subjects/$categoryId': typeof SubjectsCategoryIdRoute
   '/courses': typeof CoursesIndexRoute
@@ -176,6 +192,8 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/students': typeof StudentsRoute
   '/courses/$courseId': typeof CoursesCourseIdRouteRouteWithChildren
+  '/attendance/calendar': typeof AttendanceCalendarRoute
+  '/attendance/settings': typeof AttendanceSettingsRoute
   '/settings/attendance': typeof SettingsAttendanceRoute
   '/subjects/$categoryId': typeof SubjectsCategoryIdRoute
   '/courses/': typeof CoursesIndexRoute
@@ -199,6 +217,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/students'
     | '/courses/$courseId'
+    | '/attendance/calendar'
+    | '/attendance/settings'
     | '/settings/attendance'
     | '/subjects/$categoryId'
     | '/courses/'
@@ -219,6 +239,8 @@ export interface FileRouteTypes {
     | '/hucre'
     | '/onboarding'
     | '/students'
+    | '/attendance/calendar'
+    | '/attendance/settings'
     | '/settings/attendance'
     | '/subjects/$categoryId'
     | '/courses'
@@ -240,6 +262,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/students'
     | '/courses/$courseId'
+    | '/attendance/calendar'
+    | '/attendance/settings'
     | '/settings/attendance'
     | '/subjects/$categoryId'
     | '/courses/'
@@ -262,6 +286,8 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   StudentsRoute: typeof StudentsRoute
   CoursesCourseIdRouteRoute: typeof CoursesCourseIdRouteRouteWithChildren
+  AttendanceCalendarRoute: typeof AttendanceCalendarRoute
+  AttendanceSettingsRoute: typeof AttendanceSettingsRoute
   SettingsAttendanceRoute: typeof SettingsAttendanceRoute
   SubjectsCategoryIdRoute: typeof SubjectsCategoryIdRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
@@ -305,6 +331,20 @@ declare module '@tanstack/react-router' {
       path: '/students'
       fullPath: '/students'
       preLoaderRoute: typeof StudentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/attendance/calendar': {
+      id: '/attendance/calendar'
+      path: '/attendance/calendar'
+      fullPath: '/attendance/calendar'
+      preLoaderRoute: typeof AttendanceCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/attendance/settings': {
+      id: '/attendance/settings'
+      path: '/attendance/settings'
+      fullPath: '/attendance/settings'
+      preLoaderRoute: typeof AttendanceSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/courses/': {
@@ -438,6 +478,8 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   StudentsRoute: StudentsRoute,
   CoursesCourseIdRouteRoute: CoursesCourseIdRouteRouteWithChildren,
+  AttendanceCalendarRoute: AttendanceCalendarRoute,
+  AttendanceSettingsRoute: AttendanceSettingsRoute,
   SettingsAttendanceRoute: SettingsAttendanceRoute,
   SubjectsCategoryIdRoute: SubjectsCategoryIdRoute,
   CoursesIndexRoute: CoursesIndexRoute,

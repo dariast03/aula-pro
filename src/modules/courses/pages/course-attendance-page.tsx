@@ -21,6 +21,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
+import { clampDateToRange, dateToIso, isoToDate } from "@/modules/attendance/lib/calendar"
+import { useWorkspaceContext } from "@/modules/shared"
 import { foregroundFor } from "@/modules/subjects/lib/color"
 
 import { useAttendanceEntries } from "../hooks/use-attendance-entries"
@@ -29,28 +31,23 @@ import { useAttendanceStatuses } from "../hooks/use-attendance-statuses"
 import { useSaveAttendance } from "../hooks/use-save-attendance"
 import type { SaveAttendanceEntry } from "../lib/types"
 
-function todayIso(): string {
-  const now = new Date()
-  const offset = now.getTimezoneOffset()
-  return new Date(now.getTime() - offset * 60_000).toISOString().slice(0, 10)
-}
-
-function isoToDate(iso: string): Date {
-  const [y, m, d] = iso.split("-").map(Number)
-  return new Date(y, (m ?? 1) - 1, d ?? 1)
-}
-
-function dateToIso(date: Date): string {
-  const offset = date.getTimezoneOffset()
-  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10)
-}
-
 export function CourseAttendancePage() {
   const { courseId } = useParams({ from: "/courses/$courseId" })
   const courseIdNumber = Number(courseId)
 
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date())
-  const isoDate = selectedDate ? dateToIso(selectedDate) : todayIso()
+  const workspace = useWorkspaceContext()
+  const periodStart = workspace.data?.periodStartDate ?? null
+  const periodEnd = workspace.data?.periodEndDate ?? null
+
+  // Fechas fuera del período activo no se pueden tomar lista (previene errores).
+  const periodDisabled = useMemo(() => {
+    if (!periodStart || !periodEnd) return false
+    return [{ before: isoToDate(periodStart), after: isoToDate(periodEnd) }]
+  }, [periodStart, periodEnd])
+
+  const [pickedDate, setPickedDate] = useState<Date | undefined>(undefined)
+  const selectedDate = pickedDate ?? clampDateToRange(new Date(), periodStart, periodEnd)
+  const isoDate = dateToIso(selectedDate)
 
   const entriesQuery = useAttendanceEntries(courseIdNumber, isoDate)
   const historyQuery = useAttendanceHistory(courseIdNumber)
@@ -92,14 +89,6 @@ export function CourseAttendancePage() {
     })
   }
 
-  function clearAll() {
-    setMarks((current) => {
-      const next = { ...current }
-      for (const entry of entries) next[entry.enrollmentId] = null
-      return next
-    })
-  }
-
   async function handleSave() {
     const payload: SaveAttendanceEntry[] = entries
       .map((entry) => ({
@@ -126,8 +115,7 @@ export function CourseAttendancePage() {
   }, [historyQuery.data])
 
   function formatDate(dateValue: string) {
-    const [year, month, day] = dateValue.split("-").map(Number)
-    return new Date(year, (month ?? 1) - 1, day ?? 1).toLocaleDateString("es", {
+    return isoToDate(dateValue).toLocaleDateString("es", {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -141,7 +129,8 @@ export function CourseAttendancePage() {
           <Calendar
             mode="single"
             selected={selectedDate}
-            onSelect={setSelectedDate}
+            onSelect={setPickedDate}
+            disabled={periodDisabled}
             className="w-full rounded-lg border"
             captionLayout="dropdown"
             modifiers={{

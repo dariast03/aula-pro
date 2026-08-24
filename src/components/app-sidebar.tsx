@@ -54,6 +54,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       items: [
         { title: "Cursos", url: "/courses", icon: <FolderIcon /> },
         { title: "Calificaciones", url: "/grades", icon: <GraduationCapIcon /> },
+        {
+          title: "Asistencia",
+          icon: <ClipboardCheckIcon />,
+          children: [
+            { title: "Calendario", url: "/attendance/calendar" },
+            { title: "Ajustes", url: "/attendance/settings" },
+          ],
+        },
       ],
     },
   ]

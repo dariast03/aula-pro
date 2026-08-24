@@ -14,6 +14,8 @@ export const coursesKeys = {
   enrollmentStatuses: enrollmentStatusesRoot,
   defaultEnrollmentStatus: [...enrollmentStatusesRoot, "default"] as const,
   attendanceStatuses: [...coursesRoot, "attendance-statuses"] as const,
+  /** Prefijo de todas las entradas diarias del curso (para invalidar desde otros módulos). */
+  attendanceCourseRoot: (courseId: number) => [...coursesRoot, "attendance", courseId] as const,
   attendanceEntries: (courseId: number, date: string) =>
     [...coursesRoot, "attendance", courseId, { date }] as const,
   attendanceHistory: (courseId: number) =>

@@ -88,12 +88,12 @@ Tables use TanStack Table v9. Follow this feature structure (full reference and 
 
 ## Stack conventions
 
-| Need          | Tool                                                    |
-| ------------- | ------------------------------------------------------- |
-| Tables        | TanStack Table v9                                       |
-| Forms         | TanStack Form                                           |
-| UI components | shadcn (`@/components/ui`) / reui (`@/components/reui`) |
-| Routing       | TanStack Router (file-based)                            |
+| Need          | Tool                                                     |
+| ------------- | -------------------------------------------------------- |
+| Tables        | TanStack Table v9                                        |
+| Forms         | TanStack Form                                            |
+| UI components | shadcn (`@/components/ui`) / reui (`@/components/reui`)  |
+| Routing       | TanStack Router (file-based)                             |
 | DB queries    | **Single-table queries + merge en JS** (ver regla abajo) |
 
 Don't invent alternatives: if something is missing, that's a new issue/dependency, not a different pattern.
