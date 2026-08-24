@@ -17,6 +17,8 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StudentsRouteImport } from './routes/students'
 import { Route as DbIndexRouteImport } from './routes/db/index'
+import { Route as SubjectsIndexRouteImport } from './routes/subjects/index'
+import { Route as SubjectsCategoryIdRouteImport } from './routes/subjects/$categoryId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +60,16 @@ const DbIndexRoute = DbIndexRouteImport.update({
   path: '/db/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubjectsIndexRoute = SubjectsIndexRouteImport.update({
+  id: '/subjects/',
+  path: '/subjects/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubjectsCategoryIdRoute = SubjectsCategoryIdRouteImport.update({
+  id: '/subjects/$categoryId',
+  path: '/subjects/$categoryId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -67,7 +79,9 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/settings': typeof SettingsRoute
   '/students': typeof StudentsRoute
+  '/subjects/$categoryId': typeof SubjectsCategoryIdRoute
   '/db/': typeof DbIndexRoute
+  '/subjects/': typeof SubjectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -77,7 +91,9 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/settings': typeof SettingsRoute
   '/students': typeof StudentsRoute
+  '/subjects/$categoryId': typeof SubjectsCategoryIdRoute
   '/db': typeof DbIndexRoute
+  '/subjects': typeof SubjectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -88,7 +104,9 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/settings': typeof SettingsRoute
   '/students': typeof StudentsRoute
+  '/subjects/$categoryId': typeof SubjectsCategoryIdRoute
   '/db/': typeof DbIndexRoute
+  '/subjects/': typeof SubjectsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -100,7 +118,9 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/students'
+    | '/subjects/$categoryId'
     | '/db/'
+    | '/subjects/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -110,7 +130,9 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/students'
+    | '/subjects/$categoryId'
     | '/db'
+    | '/subjects'
   id:
     | '__root__'
     | '/'
@@ -120,7 +142,9 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/students'
+    | '/subjects/$categoryId'
     | '/db/'
+    | '/subjects/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -131,7 +155,9 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   SettingsRoute: typeof SettingsRoute
   StudentsRoute: typeof StudentsRoute
+  SubjectsCategoryIdRoute: typeof SubjectsCategoryIdRoute
   DbIndexRoute: typeof DbIndexRoute
+  SubjectsIndexRoute: typeof SubjectsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +218,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DbIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/subjects/': {
+      id: '/subjects/'
+      path: '/subjects'
+      fullPath: '/subjects/'
+      preLoaderRoute: typeof SubjectsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/subjects/$categoryId': {
+      id: '/subjects/$categoryId'
+      path: '/subjects/$categoryId'
+      fullPath: '/subjects/$categoryId'
+      preLoaderRoute: typeof SubjectsCategoryIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -203,7 +243,9 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   SettingsRoute: SettingsRoute,
   StudentsRoute: StudentsRoute,
+  SubjectsCategoryIdRoute: SubjectsCategoryIdRoute,
   DbIndexRoute: DbIndexRoute,
+  SubjectsIndexRoute: SubjectsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

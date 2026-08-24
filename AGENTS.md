@@ -4,9 +4,11 @@ School management desktop app (Tauri v2). TanStack Start + React 19 + Vite, Tail
 
 ## Commands
 
-- `npm run dev` — development (port 3000)
-- `npm run typecheck` / `npm run lint` / `npm run format` — verification
-- `npm run test` — vitest
+**Package manager is [bun](https://bun.sh). Never use `npm`/`npx`/`package-lock.json` — use `bun install`, `bun add`, `bunx`.**
+
+- `bun run dev` — development (port 3000)
+- `bun run typecheck` / `bun run lint` / `bun run format` — verification
+- `bun run test` — vitest
 
 ## Architecture
 

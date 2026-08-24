@@ -4,13 +4,14 @@ import {
   FileSpreadsheetIcon,
   FolderIcon,
   GraduationCapIcon,
+  LayersIcon,
   LayoutDashboardIcon,
   Settings2Icon,
   UsersIcon,
 } from "lucide-react"
 import * as React from "react"
 
-import { NavMain } from "@/components/nav-main"
+import { NavMain, type NavMainItem } from "@/components/nav-main"
 import { NavSecondary } from "@/components/nav-secondary"
 import { NavUser } from "@/components/nav-user"
 import {
@@ -29,26 +30,23 @@ const APP_NAME = "Aula Pro"
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const workspace = useWorkspaceContext()
 
-  const navMain = [
+  const navGroups: { label?: string; items: NavMainItem[] }[] = [
     {
-      title: "Panel",
-      url: "/",
-      icon: <LayoutDashboardIcon />,
+      items: [{ title: "Panel", url: "/", icon: <LayoutDashboardIcon /> }],
     },
     {
-      title: "Cursos",
-      url: "/courses",
-      icon: <FolderIcon />,
+      label: "General",
+      items: [
+        { title: "Áreas", url: "/subjects", icon: <LayersIcon /> },
+        { title: "Cursos", url: "/courses", icon: <FolderIcon /> },
+      ],
     },
     {
-      title: "Estudiantes",
-      url: "/students",
-      icon: <UsersIcon />,
-    },
-    {
-      title: "Calificaciones",
-      url: "/grades",
-      icon: <GraduationCapIcon />,
+      label: "Aula",
+      items: [
+        { title: "Estudiantes", url: "/students", icon: <UsersIcon /> },
+        { title: "Calificaciones", url: "/grades", icon: <GraduationCapIcon /> },
+      ],
     },
   ]
 
@@ -81,13 +79,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               tooltip={APP_NAME}
             >
               <GraduationCapIcon className="size-5!" />
-              <span className="text-base font-semibold">{APP_NAME}</span>
+              <span className="truncate text-base font-semibold">{APP_NAME}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={navMain} />
+        {navGroups.map((group) => (
+          <NavMain key={group.label ?? "main"} label={group.label} items={group.items} />
+        ))}
         <NavSecondary items={navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>

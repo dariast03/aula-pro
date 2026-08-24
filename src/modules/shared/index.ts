@@ -15,12 +15,3 @@ export {
   type WorkspaceContext,
 } from "./lib/api"
 export { sharedKeys } from "./lib/query-keys"
-export {
-  getSyncState,
-  readIntervalSec,
-  runManualSync,
-  setIntervalSec,
-  startAutoSync,
-  subscribeSyncState,
-  type SyncSchedulerState,
-} from "./lib/sync-scheduler"

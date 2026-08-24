@@ -95,12 +95,12 @@ aula-pro's `data-grid` folder currently has NO `filters/` directory. When a tabl
 
    Internal references inside the folder (`./lib/...`, `./types`, `./use-derived-column-title`, `./data-grid-*`) stay as relative imports.
 3. Import filters by direct path, e.g. `@/components/reui/data-grid/filters/data-grid-search-filter` — do NOT create a barrel (matches the folder's convention).
-4. Run `npm run format` (oxfmt) to normalize code style, then `npm run typecheck` and `npm run lint`.
+4. Run `bun run format` (oxfmt) to normalize code style, then `bun run typecheck` and `bun run lint`.
 
 Dependencies to confirm exist before wiring a filter: `@/components/ui/{button,input,popover,separator,slider,calendar}` and `@/components/reui/badge` (all present as of this writing). If a dependency is missing, that's a shadcn-add task, not a reason to inline a different component.
 
 ## Verification
 
-- `npm run typecheck` — no type errors (pay attention to `DataGridTableInstance` generics in the filters).
-- `npm run lint` / `npm run format` — clean.
+- `bun run typecheck` — no type errors (pay attention to `DataGridTableInstance` generics in the filters).
+- `bun run lint` / `bun run format` — clean.
 - The table renders and filters interact with the query/pagination state without double-fetching.

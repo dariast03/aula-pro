@@ -96,6 +96,8 @@ export const courseCategories = sqliteTable(
       (): AnySQLiteColumn => courseCategories.id
     ),
     name: text("name").notNull(),
+    color: text("color"),
+    deletedAt: text("deleted_at"),
     createdAt: createdAt(),
   },
   (t) => [
@@ -140,6 +142,7 @@ export const courses = sqliteTable(
       .notNull()
       .references(() => periods.id),
     name: text("name").notNull(),
+    deletedAt: text("deleted_at"),
     createdAt: createdAt(),
   },
   (t) => [

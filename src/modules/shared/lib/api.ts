@@ -24,6 +24,7 @@ export async function fetchOnboardingStatus(): Promise<OnboardingStatus> {
 }
 
 export interface WorkspaceContext {
+  tenantId: number
   tenantName: string
   legalName: string | null
   directorName: string | null
@@ -67,6 +68,7 @@ export async function fetchWorkspaceContext(): Promise<WorkspaceContext> {
     }
 
     return {
+      tenantId: tenant.id,
       tenantName: tenant.name,
       legalName: profileRows[0]?.legalName ?? null,
       directorName: profileRows[0]?.defaultDirectorName ?? null,

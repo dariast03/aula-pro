@@ -1,12 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { invoke } from "@tauri-apps/api/core"
-import {
-  CloudUploadIcon,
-  DatabaseZapIcon,
-  LoaderCircleIcon,
-  RefreshCwIcon,
-  Trash2Icon,
-} from "lucide-react"
+import { HardDriveIcon, LoaderCircleIcon, RefreshCwIcon, Trash2Icon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 
@@ -21,18 +15,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  collectDatabaseDiagnostics,
-  bundledMigrationCount,
-  disconnectTurso,
-  getDbMode,
-  resetLocalDatabase,
-  subscribeDbChange,
-  syncNow,
-  type DatabaseDiagnostics,
-} from "@/lib/db"
+import { collectDatabaseDiagnostics, resetLocalDatabase, type DatabaseDiagnostics } from "@/lib/db"
 import { formatDbError } from "@/lib/db/errors"
 import { isTauri } from "@/lib/tauri"
 
@@ -83,21 +67,7 @@ export function DbDebugTab({ isBottomDock }: { isBottomDock: boolean }) {
 
   useEffect(() => {
     void refresh()
-    return subscribeDbChange(() => {
-      void refresh()
-    })
   }, [refresh])
-
-  async function handleSyncNow() {
-    try {
-      await syncNow()
-      toast.success("Sincronización completada")
-    } catch (err) {
-      toast.error(formatDbError(err))
-    } finally {
-      await refresh()
-    }
-  }
 
   async function handleBackup() {
     try {
@@ -111,9 +81,6 @@ export function DbDebugTab({ isBottomDock }: { isBottomDock: boolean }) {
   async function handleReset() {
     setResetting(true)
     try {
-      if (getDbMode() === "synced") {
-        await disconnectTurso()
-      }
       await resetLocalDatabase()
       queryClientRef.clear()
       toast.success("Base de datos reiniciada desde cero")
@@ -126,11 +93,7 @@ export function DbDebugTab({ isBottomDock }: { isBottomDock: boolean }) {
     }
   }
 
-  const synced = diag?.mode === "synced"
-
   const connectionEntries: GridEntry[] = [
-    ["Modo", diag ? (diag.mode === "synced" ? "synced (Turso)" : "local") : "cerrada"],
-    ["Remota", diag?.remoteUrl ?? "(sin vincular)"],
     ["Abierta", String(diag?.open ?? false)],
     ["Archivo", fileInfo ? fileInfo.path : (diag?.localPath ?? "n/d")],
     [
@@ -142,36 +105,21 @@ export function DbDebugTab({ isBottomDock }: { isBottomDock: boolean }) {
     ["Existe", String(fileInfo?.exists ?? false)],
   ]
 
-  const migrationEntries: GridEntry[] = [
-    ["Empaquetadas", String(diag?.bundledMigrations ?? bundledMigrationCount)],
-    [
-      "Aplicadas",
-      diag === null || diag.appliedMigrations === null ? "n/d" : String(diag.appliedMigrations),
-    ],
-    [
-      "Estado",
-      diag === null || diag.appliedMigrations === null
-        ? "desconocido"
-        : diag.appliedMigrations >= diag.bundledMigrations
-          ? "al día"
-          : "pendientes",
-    ],
-  ]
-
   return (
     <div className={cnLayout(isBottomDock)}>
       <DebugSection
         title="Estado"
-        description="Modo de apertura, ubicación del archivo local y vínculo con Turso."
+        description="Archivo SQLite local: ubicación y tamaño."
         bodyClassName="space-y-2"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <Badge variant={synced ? "default" : "outline"}>{synced ? "synced" : "local"}</Badge>
             {diag?.hasData ? (
-              <Badge variant="secondary">{diag.totalRows} filas</Badge>
+              <span className="rounded-sm border px-1 py-0.5 text-[10px]">
+                {diag.totalRows} filas
+              </span>
             ) : (
-              <Badge variant="outline">vacía</Badge>
+              <span className="text-[10px] text-muted-foreground">vacía</span>
             )}
           </div>
           <Button variant="ghost" size="sm" disabled={refreshing} onClick={() => void refresh()}>
@@ -188,16 +136,28 @@ export function DbDebugTab({ isBottomDock }: { isBottomDock: boolean }) {
       </DebugSection>
 
       <DebugSection title="Migraciones" description="Migraciones empaquetadas vs aplicadas.">
-        <KeyValueGrid entries={migrationEntries} />
+        <KeyValueGrid
+          entries={[
+            ["Empaquetadas", String(diag?.bundledMigrations ?? 0)],
+            [
+              "Aplicadas",
+              diag === null || diag.appliedMigrations === null
+                ? "n/d"
+                : String(diag.appliedMigrations),
+            ],
+          ]}
+        />
       </DebugSection>
 
-      <DebugSection
-        title="Tablas"
-        description="Filas por tabla en el archivo local."
-        bodyClassName="min-h-0"
-      >
+      <DebugSection title="Tablas" description="Filas por tabla." bodyClassName="min-h-0">
         {diag && diag.tables.length > 0 ? (
-          <ul className={cnTableList(isBottomDock)}>
+          <ul
+            className={
+              isBottomDock
+                ? "h-full max-h-40 space-y-1 overflow-y-auto pr-1"
+                : "max-h-44 space-y-1 overflow-y-auto pr-1"
+            }
+          >
             {diag.tables.map((table) => (
               <li
                 key={table.name}
@@ -215,17 +175,8 @@ export function DbDebugTab({ isBottomDock }: { isBottomDock: boolean }) {
         )}
       </DebugSection>
 
-      <DebugSection title="Acciones" description="Operaciones destructivas sobre la base local.">
+      <DebugSection title="Acciones" description="Operaciones sobre la base local.">
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!synced}
-            onClick={() => void handleSyncNow()}
-          >
-            <CloudUploadIcon />
-            Sincronizar ahora
-          </Button>
           <Button size="sm" variant="outline" onClick={() => void handleBackup()}>
             Crear backup
           </Button>
@@ -247,7 +198,6 @@ export function DbDebugTab({ isBottomDock }: { isBottomDock: boolean }) {
               <AlertDialogDescription>
                 Se crea un backup automático y luego se elimina el archivo local para empezar de
                 cero. Al reabrir se aplican las migraciones y verás el onboarding otra vez.
-                {synced ? " También se desvinculará Turso (las credenciales se borran)." : ""}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -257,7 +207,7 @@ export function DbDebugTab({ isBottomDock }: { isBottomDock: boolean }) {
                 disabled={resetting}
                 onClick={() => void handleReset()}
               >
-                {resetting ? <LoaderCircleIcon className="animate-spin" /> : <DatabaseZapIcon />}
+                {resetting ? <LoaderCircleIcon className="animate-spin" /> : <HardDriveIcon />}
                 Resetear
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -272,10 +222,4 @@ function cnLayout(isBottomDock: boolean): string {
   return isBottomDock
     ? "grid min-h-full content-start gap-3 pr-1 xl:grid-cols-2"
     : "h-full space-y-3 overflow-y-auto pr-1"
-}
-
-function cnTableList(isBottomDock: boolean): string {
-  return isBottomDock
-    ? "h-full max-h-40 space-y-1 overflow-y-auto pr-1"
-    : "max-h-44 space-y-1 overflow-y-auto pr-1"
 }

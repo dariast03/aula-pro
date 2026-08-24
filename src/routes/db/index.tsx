@@ -15,9 +15,7 @@ export default function DatabasePage() {
           <DatabaseZapIcon className="size-8 text-primary" />
           <div>
             <h1 className="text-2xl font-bold">Base de datos</h1>
-            <p className="text-muted-foreground">
-              Local-first con Drizzle ORM v1 RC + sincronización opcional con Turso
-            </p>
+            <p className="text-muted-foreground">Local-first con Drizzle ORM v1 RC</p>
           </div>
         </div>
 
@@ -32,8 +30,8 @@ export default function DatabasePage() {
           <CardContent className="flex items-center gap-3 px-4 text-xs text-muted-foreground">
             <FileClockIcon className="size-4 shrink-0" />
             <span>
-              Sin vincular trabajas 100% offline. Vincula Turso desde Configuración para mantener
-              una copia sincronizada en la nube.
+              Todo se guarda en un único archivo SQLite en este equipo. Desde Configuración puedes
+              crear backups o reiniciar la base de datos.
             </span>
           </CardContent>
         </Card>

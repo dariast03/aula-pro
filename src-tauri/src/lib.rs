@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use tauri::{Manager, webview::PageLoadEvent};
+use tauri::{webview::PageLoadEvent};
 use tauri_plugin_log::{Target, TargetKind};
 use tauri_plugin_opener::OpenerExt;
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
@@ -41,28 +41,6 @@ fn cleanup_legacy_databases(base: &PathBuf) {
             }
         }
     }
-}
-
-#[cfg(windows)]
-fn machine_id() -> Option<String> {
-    use winreg::RegKey;
-    use winreg::enums::HKEY_LOCAL_MACHINE;
-
-    RegKey::predef(HKEY_LOCAL_MACHINE)
-        .open_subkey("SOFTWARE\\Microsoft\\Cryptography")
-        .and_then(|key| key.get_value::<String, _>("MachineGuid"))
-        .ok()
-}
-
-#[cfg(not(windows))]
-fn machine_id() -> Option<String> {
-    dirs::home_dir().and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
-}
-
-#[tauri::command]
-fn vault_password() -> String {
-    let id = machine_id().unwrap_or_else(|| "sin-id-de-maquina".into());
-    format!("aula-pro::{id}::vault")
 }
 
 #[tauri::command]
@@ -177,19 +155,8 @@ pub fn run() {
         )
         .plugin(tauri_plugin_opener::init())
         .plugin(external_navigation_plugin())
-        .setup(|app| {
-            let salt_path = app
-                .path()
-                .app_local_data_dir()?
-                .join("stronghold-salt.txt");
-            app.handle().plugin(
-                tauri_plugin_stronghold::Builder::with_argon2(&salt_path).build(),
-            )?;
-            Ok(())
-        })
         .invoke_handler(tauri::generate_handler![
             greet,
-            vault_password,
             backup_local_db,
             remove_local_db_files,
             db_file_info

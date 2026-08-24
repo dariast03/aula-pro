@@ -38,7 +38,7 @@ Relations (one-to-many, etc.) are declared with `relations()` in the same file u
 drizzle.config.ts: `dialect: "sqlite"`, `schema: "./src/lib/db/schema.ts"`, `out: "./src/lib/db/drizzle"`.
 
 ```sh
-npx drizzle-kit generate
+bunx drizzle-kit generate
 ```
 
 This creates a timestamped folder `src/lib/db/drizzle/<timestamp>_<name>/` with `migration.sql` + `snapshot.json`. Commit both.
@@ -57,4 +57,4 @@ and applied automatically on app startup by `migrate(database.path, migrations)`
 
 - Never hand-write or hand-edit `migration.sql` / `snapshot.json` — always regenerate with `drizzle-kit`.
 - Don't delete migration folders; the glob bundles every historical migration in order.
-- After a schema change run `npm run typecheck` (the `$inferSelect`/`$inferInsert` types ripple into queries) and `npm run lint`.
+- After a schema change run `bun run typecheck` (the `$inferSelect`/`$inferInsert` types ripple into queries) and `bun run lint`.

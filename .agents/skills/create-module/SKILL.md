@@ -161,6 +161,6 @@ export function ModuleNameTable() {
 
 ## 6. Verification
 
-- `npm run typecheck` — no type errors
-- `npm run lint` / `npm run format` — clean, formatted
+- `bun run typecheck` — no type errors
+- `bun run lint` / `bun run format` — clean, formatted
 - The route file must contain ONLY the `createFileRoute` + page import.

@@ -27,18 +27,11 @@ serde_json = "1"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 dirs = "6"
-tauri-plugin-stronghold = "2"
-tauri-plugin-libsql = { path = "crates/tauri-plugin-libsql", features = ["sync"] }
-
-[target.'cfg(windows)'.dependencies]
-winreg = "0.55"
+tauri-plugin-libsql = "0.1.0"
 
 
 [profile.dev]
 incremental = true # Compile your binary in smaller steps.
-
-[profile.dev.package.scrypt]
-opt-level = 3
 
 [profile.release]
 codegen-units = 1 # Allows LLVM to perform better optimization.

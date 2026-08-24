@@ -10,7 +10,6 @@
     "dialog:default",
     "fs:default",
     "libsql:default",
-    "stronghold:default",
     {
       "identifier": "libsql:allow-load",
       "allow": [{ "path": "$APPDATA/com.dariast.aula.pro/**" }]

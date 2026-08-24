@@ -9,9 +9,35 @@ const SQLITE_CODE_HINTS: Record<string, string> = {
   "26": "el archivo no es una base de datos válida (¿cifrado sin clave o versión incompatible?)",
 }
 
+function collectErrorMessages(err: unknown): string[] {
+  const messages: string[] = []
+  let current: unknown = err
+
+  while (typeof current === "object" && current !== null && messages.length < 5) {
+    const asError = current as { message?: unknown; cause?: unknown }
+    if (typeof asError.message === "string" && asError.message.length > 0) {
+      if (!messages.includes(asError.message)) {
+        messages.push(asError.message)
+      }
+    }
+    current = asError.cause
+  }
+
+  return messages
+}
+
 export function formatDbError(err: unknown): string {
-  const raw =
-    err instanceof Error ? err.message : typeof err === "string" ? err : JSON.stringify(err)
+  const messages = collectErrorMessages(err)
+
+  if (messages.length === 0) {
+    try {
+      messages.push(typeof err === "string" ? err : JSON.stringify(err))
+    } catch {
+      messages.push(String(err))
+    }
+  }
+
+  const raw = messages.join(" ← ")
 
   const match = raw.match(/:\s*(\d+)\s*$/)
   if (!match) return raw

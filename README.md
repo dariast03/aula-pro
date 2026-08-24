@@ -1,13 +1,23 @@
-# TanStack Start + shadcn/ui
+# aula-pro
 
-This is a template for a new TanStack Start project with React, TypeScript, and shadcn/ui.
+School management desktop app (Tauri v2). TanStack Start + React 19 + Vite, Tailwind v4, Drizzle ORM on local SQLite (libsql).
+
+## Package manager
+
+**[bun](https://bun.sh)** — never use `npm`/`npx`/`package-lock.json`.
+
+```bash
+bun install
+bun run dev        # development (port 3000)
+bun run typecheck  # tsc --noEmit
+bun run lint       # oxlint
+bun run format     # oxfmt
+```
 
 ## Adding components
 
-To add components to your app, run the following command:
-
 ```bash
-npx shadcn@latest add button
+bunx shadcn@latest add button
 ```
 
 This will place the ui components in the `components` directory.

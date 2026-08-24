@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { getDb, reopenDb, subscribeDbChange, type AppDatabase } from "@/lib/db"
+import { getDb, reopenDb, type AppDatabase } from "@/lib/db"
 import { formatDbError } from "@/lib/db/errors"
 import { todos, type Todo } from "@/lib/db/schema"
 
@@ -67,23 +67,8 @@ export function TodoPanel({ toastPosition = "bottom-center" }: TodoPanelProps) {
         }
       })
 
-    const unsubscribe = subscribeDbChange(() => {
-      getDb()
-        .then((database) => {
-          if (!cancelled) void activate(database)
-        })
-        .catch((err) => {
-          console.error("[todos] fallo al cambiar de modo:", err)
-          if (!cancelled) {
-            setFatalError(formatDbError(err))
-            setStatus("error")
-          }
-        })
-    })
-
     return () => {
       cancelled = true
-      unsubscribe()
     }
   }, [activate])
 
