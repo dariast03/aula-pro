@@ -118,7 +118,9 @@ function CategoryFormDialogBody({
       >
         {(field) => (
           <div className="flex flex-col gap-2">
-            <Label htmlFor={field.name}>Nombre</Label>
+            <Label htmlFor={field.name} required>
+              Nombre
+            </Label>
             <Input
               id={field.name}
               name={field.name}

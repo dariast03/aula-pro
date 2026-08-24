@@ -34,7 +34,11 @@ export function PeriodSelect() {
       disabled={activate.isPending}
     >
       <SelectTrigger size="sm" className="w-44 border-none bg-muted/60 shadow-none">
-        <SelectValue placeholder="Sin período" />
+        <SelectValue placeholder="Sin período">
+          {(value: string | null) =>
+            periods.find((period) => String(period.id) === value)?.name ?? "Sin período"
+          }
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {periods.map((period) => (

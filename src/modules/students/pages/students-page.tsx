@@ -1,25 +1,30 @@
 import { UsersIcon } from "lucide-react"
 
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { AppShell } from "@/modules/shared"
+
+import { StudentDialogs } from "../components/students/dialogs"
+import { StudentsTable } from "../components/students/table"
+import { StudentDialogProvider } from "../hooks/use-student-dialog"
 
 export function StudentsPage() {
   return (
     <AppShell>
-      <div className="flex flex-1 items-center justify-center p-6">
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <UsersIcon />
-            </EmptyMedia>
-            <EmptyTitle>Estudiantes</EmptyTitle>
-            <EmptyDescription>
-              Carga tu lista de estudiantes una vez y reutilízala en todos tus cursos e
-              instituciones. Disponible muy pronto.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      </div>
+      <StudentDialogProvider>
+        <div className="flex flex-1 flex-col gap-6 p-6">
+          <div className="flex items-center gap-3">
+            <UsersIcon className="size-8 text-primary" />
+            <div>
+              <h1 className="text-2xl font-bold">Estudiantes</h1>
+              <p className="text-muted-foreground">
+                Tu catálogo de estudiantes, listo para matricular en cualquier curso
+              </p>
+            </div>
+          </div>
+
+          <StudentsTable />
+          <StudentDialogs />
+        </div>
+      </StudentDialogProvider>
     </AppShell>
   )
 }

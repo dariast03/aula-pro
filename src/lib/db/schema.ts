@@ -162,15 +162,17 @@ export const students = sqliteTable(
     tenantId: integer("tenant_id")
       .notNull()
       .references(() => tenants.id),
-    nationalId: text("national_id"),
+    documentNumber: text("document_number"),
+    rude: text("rude"),
     firstName: text("first_name").notNull(),
     lastName: text("last_name").notNull(),
     sex: text("sex"),
+    deletedAt: text("deleted_at"),
     createdAt: createdAt(),
   },
   (t) => [
     index("students_tenant_idx").on(t.tenantId),
-    uniqueIndex("students_tenant_national_id_uq").on(t.tenantId, t.nationalId),
+    uniqueIndex("students_tenant_document_uq").on(t.tenantId, t.documentNumber),
   ]
 )
 
