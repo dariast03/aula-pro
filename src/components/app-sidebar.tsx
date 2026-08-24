@@ -46,13 +46,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       label: "General",
       items: [
         { title: "Áreas", url: "/subjects", icon: <LayersIcon /> },
-        { title: "Cursos", url: "/courses", icon: <FolderIcon /> },
+        { title: "Estudiantes", url: "/students", icon: <UsersIcon /> },
       ],
     },
     {
       label: "Aula",
       items: [
-        { title: "Estudiantes", url: "/students", icon: <UsersIcon /> },
+        { title: "Cursos", url: "/courses", icon: <FolderIcon /> },
         { title: "Calificaciones", url: "/grades", icon: <GraduationCapIcon /> },
       ],
     },
