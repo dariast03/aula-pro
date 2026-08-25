@@ -3,6 +3,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 import type { DataGridFeatures } from "@/components/reui/data-grid/data-grid"
 import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-column-header"
 
+import { formatStudentName } from "../../lib/name"
 import type { StudentRow } from "../../lib/types"
 import { StudentsRowActions } from "./row-actions"
 
@@ -20,11 +21,9 @@ export function getStudentsColumns(
   return [
     {
       id: "student",
-      accessorFn: (row) => `${row.lastName}, ${row.firstName}`,
+      accessorFn: (row) => formatStudentName(row),
       header: ({ column }) => <DataGridColumnHeader column={column} title="Estudiante" />,
-      cell: ({ row }) => (
-        <span className="font-medium">{`${row.original.lastName}, ${row.original.firstName}`}</span>
-      ),
+      cell: ({ row }) => <span className="font-medium">{formatStudentName(row.original)}</span>,
     },
     {
       accessorKey: "documentNumber",

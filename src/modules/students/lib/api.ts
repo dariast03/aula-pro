@@ -49,6 +49,7 @@ export async function listStudents(options: ListStudentsOptions): Promise<Studen
         id: students.id,
         firstName: students.firstName,
         lastName: students.lastName,
+        motherLastName: students.motherLastName,
         documentNumber: students.documentNumber,
         rude: students.rude,
         sex: students.sex,
@@ -57,7 +58,7 @@ export async function listStudents(options: ListStudentsOptions): Promise<Studen
       })
       .from(students)
       .where(and(...conditions))
-      .orderBy(asc(students.lastName), asc(students.firstName))
+      .orderBy(asc(students.lastName), asc(students.motherLastName), asc(students.firstName))
   })
 }
 
@@ -72,6 +73,7 @@ export async function createStudent(input: StudentInput): Promise<void> {
       tenantId,
       firstName: input.firstName.trim(),
       lastName: input.lastName.trim(),
+      motherLastName: optionalText(input.motherLastName),
       documentNumber: optionalText(input.documentNumber),
       rude: optionalText(input.rude),
       sex: normalizeSex(input.sex),
@@ -90,6 +92,7 @@ export async function updateStudent(input: UpdateStudentInput): Promise<void> {
       .set({
         firstName: input.firstName.trim(),
         lastName: input.lastName.trim(),
+        motherLastName: optionalText(input.motherLastName),
         documentNumber: optionalText(input.documentNumber),
         rude: optionalText(input.rude),
         sex: normalizeSex(input.sex),

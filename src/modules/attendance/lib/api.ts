@@ -9,6 +9,7 @@ import {
   enrollments,
   students,
 } from "@/lib/db/schema"
+import { compareStudentNames } from "@/modules/students/lib/name"
 
 import { recordKey } from "./calendar"
 import type {
@@ -85,6 +86,7 @@ export async function listAttendanceMonth(
         id: students.id,
         firstName: students.firstName,
         lastName: students.lastName,
+        motherLastName: students.motherLastName,
       })
       .from(students)
       .where(
@@ -121,12 +123,11 @@ export async function listAttendanceMonth(
           enrollmentId: e.enrollmentId,
           firstName: student.firstName,
           lastName: student.lastName,
+          motherLastName: student.motherLastName,
         }
       })
       .filter((row) => row !== null)
-      .sort(
-        (a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName)
-      )
+      .sort(compareStudentNames)
 
     const records: AttendanceMonthData["records"] = {}
     for (const row of recordRows) {

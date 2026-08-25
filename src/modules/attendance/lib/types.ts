@@ -10,6 +10,7 @@ export interface AttendanceRosterRow {
   enrollmentId: number
   firstName: string
   lastName: string
+  motherLastName: string | null
 }
 
 /** `${enrollmentId}|${date}` → attendanceStatusId. */

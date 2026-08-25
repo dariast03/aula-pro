@@ -10,8 +10,8 @@ const STATUSES = [
 ]
 
 const ROSTER = [
-  { enrollmentId: 10, firstName: "Zoila", lastName: "Areco" },
-  { enrollmentId: 20, firstName: "Edyt", lastName: "Angelo" },
+  { enrollmentId: 10, firstName: "Zoila", lastName: "Areco", motherLastName: "Mamani" },
+  { enrollmentId: 20, firstName: "Edyt", lastName: "Angelo", motherLastName: null },
 ]
 
 const BASE_INPUT = {
@@ -63,7 +63,7 @@ describe("buildAttendanceExportModel", () => {
     })
 
     const row = model.sheets[0].roster.find((r) => r.enrollmentId === 10)
-    expect(row?.fullName).toBe("Areco, Zoila")
+    expect(row?.fullName).toBe("Areco Mamani Zoila")
     expect(row?.marks.filter((mark) => mark !== null)).toHaveLength(3)
     expect(row?.totals).toEqual([2, 1])
 

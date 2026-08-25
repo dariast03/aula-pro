@@ -23,6 +23,7 @@ import {
 import { cn } from "@/lib/utils"
 import { clampDateToRange, dateToIso, isoToDate } from "@/modules/attendance/lib/calendar"
 import { useWorkspaceContext } from "@/modules/shared"
+import { formatStudentName } from "@/modules/students/lib/name"
 import { foregroundFor } from "@/modules/subjects/lib/color"
 
 import { useAttendanceEntries } from "../hooks/use-attendance-entries"
@@ -201,7 +202,7 @@ export function CourseAttendancePage() {
                 <TableBody>
                   {entries.map((entry) => (
                     <TableRow key={entry.enrollmentId}>
-                      <TableCell className="font-medium">{`${entry.lastName}, ${entry.firstName}`}</TableCell>
+                      <TableCell className="font-medium">{formatStudentName(entry)}</TableCell>
                       <TableCell>
                         <div className="flex flex-wrap justify-end gap-1.5">
                           {statuses.map((status) => {

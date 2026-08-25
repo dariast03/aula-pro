@@ -13,7 +13,7 @@ const STATUSES = [
 ]
 
 const BASE_INPUT = {
-  roster: [{ enrollmentId: 1, firstName: "Zoila", lastName: "Areco" }],
+  roster: [{ enrollmentId: 1, firstName: "Zoila", lastName: "Areco", motherLastName: "Mamani" }],
   statuses: STATUSES,
   includeWeekends: false,
   blankValues: false,

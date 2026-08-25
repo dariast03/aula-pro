@@ -2,6 +2,7 @@ export interface StudentRow {
   id: number
   firstName: string
   lastName: string
+  motherLastName: string | null
   documentNumber: string | null
   rude: string | null
   sex: string | null
@@ -12,6 +13,7 @@ export interface StudentRow {
 export interface StudentInput {
   firstName: string
   lastName: string
+  motherLastName: string | null
   documentNumber: string | null
   rude: string | null
   sex: string | null

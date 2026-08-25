@@ -72,6 +72,7 @@ function StudentFormDialogBody({ mode, row, onOpenChange }: StudentFormDialogBod
     defaultValues: {
       firstName: row?.firstName ?? "",
       lastName: row?.lastName ?? "",
+      motherLastName: row?.motherLastName ?? "",
       documentNumber: row?.documentNumber ?? "",
       rude: row?.rude ?? "",
       sex: row?.sex ?? "",
@@ -83,6 +84,7 @@ function StudentFormDialogBody({ mode, row, onOpenChange }: StudentFormDialogBod
             id: row.id,
             firstName: value.firstName,
             lastName: value.lastName,
+            motherLastName: value.motherLastName,
             documentNumber: value.documentNumber,
             rude: value.rude,
             sex: value.sex,
@@ -92,6 +94,7 @@ function StudentFormDialogBody({ mode, row, onOpenChange }: StudentFormDialogBod
           await createMutation.mutateAsync({
             firstName: value.firstName,
             lastName: value.lastName,
+            motherLastName: value.motherLastName,
             documentNumber: value.documentNumber,
             rude: value.rude,
             sex: value.sex,
@@ -142,18 +145,18 @@ function StudentFormDialogBody({ mode, row, onOpenChange }: StudentFormDialogBod
       <form.Field
         name="lastName"
         validators={{
-          onChange: ({ value }) => requiredText(value, "Ingresa los apellidos"),
+          onChange: ({ value }) => requiredText(value, "Ingresa el apellido paterno"),
         }}
       >
         {(field) => (
           <div className="flex flex-col gap-2">
             <Label htmlFor={field.name} required>
-              Apellidos
+              Apellido paterno
             </Label>
             <Input
               id={field.name}
               name={field.name}
-              placeholder="Ej. González Pérez"
+              placeholder="Ej. González"
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(event) => field.handleChange(event.target.value)}
@@ -161,6 +164,21 @@ function StudentFormDialogBody({ mode, row, onOpenChange }: StudentFormDialogBod
             {field.state.meta.isTouched && field.state.meta.errors.length > 0 ? (
               <p className="text-sm text-destructive">{field.state.meta.errors[0]}</p>
             ) : null}
+          </div>
+        )}
+      </form.Field>
+      <form.Field name="motherLastName">
+        {(field) => (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor={field.name}>Apellido materno</Label>
+            <Input
+              id={field.name}
+              name={field.name}
+              placeholder="Ej. Pérez"
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(event) => field.handleChange(event.target.value)}
+            />
           </div>
         )}
       </form.Field>

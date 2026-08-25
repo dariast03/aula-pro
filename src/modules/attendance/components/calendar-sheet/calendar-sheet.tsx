@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 
 import { cn } from "@/lib/utils"
+import { formatStudentName } from "@/modules/students/lib/name"
 import { foregroundFor } from "@/modules/subjects/lib/color"
 
 import {
@@ -191,7 +192,7 @@ export function CalendarSheet({
                   cellBorder
                 )}
               >
-                {`${student.lastName}, ${student.firstName}`}
+                {formatStudentName(student)}
               </td>
               {days.map((day) => {
                 const iso = dateToIso(day)

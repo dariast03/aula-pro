@@ -36,6 +36,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { formatStudentName } from "@/modules/students/lib/name"
 
 import { useEnrollmentStatuses } from "../hooks/use-enrollment-statuses"
 import { useEnrollments } from "../hooks/use-enrollments"
@@ -55,11 +56,9 @@ export function getCourseStudentColumns(): ColumnDef<DataGridFeatures, Enrollmen
   return [
     {
       id: "student",
-      accessorFn: (row) => `${row.lastName}, ${row.firstName}`,
+      accessorFn: (row) => formatStudentName(row),
       header: ({ column }) => <DataGridColumnHeader column={column} title="Estudiante" />,
-      cell: ({ row }) => (
-        <span className="font-medium">{`${row.original.lastName}, ${row.original.firstName}`}</span>
-      ),
+      cell: ({ row }) => <span className="font-medium">{formatStudentName(row.original)}</span>,
     },
     {
       accessorKey: "documentNumber",

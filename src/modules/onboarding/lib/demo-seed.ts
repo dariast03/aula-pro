@@ -39,72 +39,6 @@ const DEMO_INSTITUTION = {
 const DEMO_AREA_PARENT = "Confección Textil"
 const DEMO_AREA_CHILDREN = ["Básico", "Auxiliar", "Medio 1", "Medio 2"]
 
-const FIRST_NAMES = [
-  "Ana",
-  "Carlos",
-  "María",
-  "José",
-  "Lucía",
-  "Pedro",
-  "Sofía",
-  "Diego",
-  "Valentina",
-  "Mateo",
-  "Isabel",
-  "Andrés",
-  "Camila",
-  "Jorge",
-  "Daniela",
-  "Fernando",
-  "Gabriela",
-  "Luis",
-  "Paula",
-  "Miguel",
-  "Rosa",
-  "Juan",
-  "Elena",
-  "Hugo",
-  "Patricia",
-  "Ricardo",
-  "Natalia",
-  "Alejandro",
-  "Claudia",
-  "Sebastián",
-]
-
-const LAST_NAMES = [
-  "García",
-  "Rodríguez",
-  "Martínez",
-  "López",
-  "González",
-  "Pérez",
-  "Sánchez",
-  "Ramírez",
-  "Torres",
-  "Flores",
-  "Rivera",
-  "Gómez",
-  "Díaz",
-  "Reyes",
-  "Cruz",
-  "Morales",
-  "Ortiz",
-  "Gutiérrez",
-  "Mendoza",
-  "Vargas",
-  "Quispe",
-  "Mamani",
-  "Condori",
-  "Choque",
-  "Apaza",
-  "Huanca",
-  "Paredes",
-  "Villarroel",
-  "Arancibia",
-  "Castro",
-]
-
 function buildDemoPeriods(year: number) {
   return [
     {
@@ -120,13 +54,31 @@ function buildDemoPeriods(year: number) {
   ]
 }
 
-function randomInt(min: number, max: number) {
-  return Math.floor(Math.random() * (max - min + 1)) + min
+async function createFaker() {
+  const { Faker, es } = await import("@faker-js/faker")
+  return new Faker({ locale: es })
+}
+
+function uniqueDocNumbers(faker: Awaited<ReturnType<typeof createFaker>>, count: number): string[] {
+  const set = new Set<string>()
+  while (set.size < count) {
+    set.add(faker.string.numeric({ length: 7, allowLeadingZeros: false }))
+  }
+  return [...set]
+}
+
+function uniqueRudes(faker: Awaited<ReturnType<typeof createFaker>>, count: number): string[] {
+  const set = new Set<string>()
+  while (set.size < count) {
+    set.add(`RUDE${faker.string.numeric({ length: 6, allowLeadingZeros: false })}`)
+  }
+  return [...set]
 }
 
 export async function seedDemoData(): Promise<DemoSeedResult> {
   const year = new Date().getFullYear()
   const demoPeriods = buildDemoPeriods(year)
+  const faker = await createFaker()
 
   return runDb(async (db) => {
     const insertedUsers = await db
@@ -225,23 +177,33 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
       courseIds.push(courseId)
     }
 
-    const targetStudentCount = randomInt(18, 24)
+    const studentsPerCourse = courseIds.map(() =>
+      faker.number.int({ min: 15, max: 30 })
+    )
+    const totalStudents = studentsPerCourse.reduce((a, b) => a + b, 0)
+
+    const docNumbers = uniqueDocNumbers(faker, totalStudents)
+    const rudes = uniqueRudes(faker, totalStudents)
+
     const insertedStudentIds: number[] = []
-    for (let index = 0; index < targetStudentCount; index += 1) {
-      const firstName = FIRST_NAMES[randomInt(0, FIRST_NAMES.length - 1)] ?? "Estudiante"
-      const lastName = LAST_NAMES[randomInt(0, LAST_NAMES.length - 1)] ?? "Demo"
-      const documentNumber = String(randomInt(1000000, 9999999))
-      const rude = `RUDE${String(randomInt(100000, 999999)).padStart(6, "0")}`
-      const sex = Math.random() > 0.5 ? "F" : "M"
+    for (let i = 0; i < totalStudents; i += 1) {
+      const sex = faker.person.sexType()
+      const firstName = faker.person.firstName(sex)
+      const lastName = faker.person.lastName()
+      const motherLastName = faker.person.lastName()
+      const documentNumber = docNumbers[i]
+      const rude = rudes[i]
+      if (!documentNumber || !rude) continue
       const rows = await db
         .insert(students)
         .values({
           tenantId,
-          firstName: `${firstName} ${index + 1}`,
+          firstName,
           lastName,
+          motherLastName,
           documentNumber,
           rude,
-          sex,
+          sex: sex === "male" ? "M" : "F",
         })
         .returning({ id: students.id })
       const studentId = rows[0]?.id
@@ -265,16 +227,13 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
     }
     if (activoId === undefined) throw new Error("no hay estado de inscripción Activo")
 
+    let studentIdx = 0
     for (let courseIndex = 0; courseIndex < courseIds.length; courseIndex += 1) {
       const courseId = courseIds[courseIndex]
       if (courseId === undefined) continue
-      const offset = (courseIndex * 5) % insertedStudentIds.length
-      const count = randomInt(5, 8)
-      const picked: number[] = []
-      for (let j = 0; j < count; j += 1) {
-        const studentId = insertedStudentIds[(offset + j) % insertedStudentIds.length]
-        if (studentId !== undefined && !picked.includes(studentId)) picked.push(studentId)
-      }
+      const count = studentsPerCourse[courseIndex] ?? 0
+      const picked = insertedStudentIds.slice(studentIdx, studentIdx + count)
+      studentIdx += count
       for (const studentId of picked) {
         await db
           .insert(enrollments)

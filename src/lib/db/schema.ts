@@ -166,6 +166,7 @@ export const students = sqliteTable(
     rude: text("rude"),
     firstName: text("first_name").notNull(),
     lastName: text("last_name").notNull(),
+    motherLastName: text("mother_last_name"),
     sex: text("sex"),
     deletedAt: text("deleted_at"),
     createdAt: createdAt(),

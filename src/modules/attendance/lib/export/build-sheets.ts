@@ -1,3 +1,5 @@
+import { formatStudentName } from "@/modules/students/lib/name"
+
 import {
   countStatusForEnrollment,
   dateToIso,
@@ -57,7 +59,7 @@ function buildSheet(month: MonthOption, input: BuildSheetsInput): AttendanceShee
 
   const roster: AttendanceSheetRow[] = input.roster.map((student) => ({
     enrollmentId: student.enrollmentId,
-    fullName: `${student.lastName}, ${student.firstName}`,
+    fullName: formatStudentName(student),
     marks: days.map((day) => {
       if (input.blankValues) return null
       return monthRecords[recordKey(student.enrollmentId, dateToIso(day))] ?? null

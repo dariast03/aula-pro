@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { formatDbError } from "@/lib/db/errors"
+import { formatStudentName } from "@/modules/students/lib/name"
 
 import { useAddStudentsToCourse } from "../hooks/use-add-students-to-course"
 import { useAvailableStudents } from "../hooks/use-available-students"
@@ -27,7 +28,7 @@ export function CourseAddStudentsPage() {
     if (term.length === 0) return students
     return students.filter(
       (student) =>
-        `${student.lastName} ${student.firstName}`.toLowerCase().includes(term) ||
+        formatStudentName(student).toLowerCase().includes(term) ||
         (student.documentNumber ?? "").toLowerCase().includes(term)
     )
   }, [students, search])
@@ -122,7 +123,7 @@ export function CourseAddStudentsPage() {
                   checked={selected.has(student.id)}
                   onCheckedChange={() => toggle(student.id)}
                 />
-                <span className="truncate font-medium">{`${student.lastName}, ${student.firstName}`}</span>
+                <span className="truncate font-medium">{formatStudentName(student)}</span>
                 <span className="ml-auto truncate text-xs text-muted-foreground">
                   {student.documentNumber ?? ""}
                 </span>

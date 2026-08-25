@@ -1,0 +1,1 @@
+ALTER TABLE `student` ADD `mother_last_name` text;

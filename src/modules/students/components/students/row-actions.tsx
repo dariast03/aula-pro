@@ -12,6 +12,7 @@ import { formatDbError } from "@/lib/db/errors"
 
 import { useDeleteStudent } from "../../hooks/use-delete-student"
 import { useStudentDialog } from "../../hooks/use-student-dialog"
+import { formatStudentName } from "../../lib/name"
 import type { StudentRow } from "../../lib/types"
 
 export function StudentsRowActions({ row }: { row: StudentRow }) {
@@ -38,7 +39,7 @@ export function StudentsRowActions({ row }: { row: StudentRow }) {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Acciones para ${row.firstName} ${row.lastName}`}
+            aria-label={`Acciones para ${formatStudentName(row)}`}
             disabled={deleteMutation.isPending}
           />
         }

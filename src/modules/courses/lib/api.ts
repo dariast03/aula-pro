@@ -12,6 +12,7 @@ import {
   students,
   tenants,
 } from "@/lib/db/schema"
+import { compareStudentNames } from "@/modules/students/lib/name"
 
 import type {
   AttendanceEntryRow,
@@ -227,6 +228,7 @@ export async function listEnrollments(
         id: students.id,
         firstName: students.firstName,
         lastName: students.lastName,
+        motherLastName: students.motherLastName,
         documentNumber: students.documentNumber,
         sex: students.sex,
       })
@@ -254,6 +256,7 @@ export async function listEnrollments(
         studentId: e.studentId,
         firstName: student.firstName,
         lastName: student.lastName,
+        motherLastName: student.motherLastName,
         documentNumber: student.documentNumber,
         sex: student.sex,
         statusId: e.enrollmentStatusId,
@@ -261,9 +264,7 @@ export async function listEnrollments(
       })
     }
 
-    result.sort(
-      (a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName)
-    )
+    result.sort(compareStudentNames)
     return result
   })
 }
@@ -280,11 +281,12 @@ export async function listAvailableStudents(courseId: number): Promise<Available
         id: students.id,
         firstName: students.firstName,
         lastName: students.lastName,
+        motherLastName: students.motherLastName,
         documentNumber: students.documentNumber,
       })
       .from(students)
       .where(and(isNull(students.deletedAt), notInArray(students.id, enrolledIds)))
-      .orderBy(asc(students.lastName), asc(students.firstName))
+      .orderBy(asc(students.lastName), asc(students.motherLastName), asc(students.firstName))
   })
 }
 
@@ -441,6 +443,7 @@ export async function listAttendanceEntries(
         id: students.id,
         firstName: students.firstName,
         lastName: students.lastName,
+        motherLastName: students.motherLastName,
       })
       .from(students)
       .where(inArray(students.id, studentIds))
@@ -472,13 +475,12 @@ export async function listAttendanceEntries(
         enrollmentId: e.enrollmentId,
         firstName: student.firstName,
         lastName: student.lastName,
+        motherLastName: student.motherLastName,
         statusId: recordMap.get(e.enrollmentId) ?? null,
       })
     }
 
-    result.sort(
-      (a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName)
-    )
+    result.sort(compareStudentNames)
     return result
   })
 }

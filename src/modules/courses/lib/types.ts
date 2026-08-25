@@ -21,6 +21,7 @@ export interface EnrollmentRow {
   studentId: number
   firstName: string
   lastName: string
+  motherLastName: string | null
   documentNumber: string | null
   sex: string | null
   statusId: number
@@ -31,6 +32,7 @@ export interface AvailableStudentRow {
   id: number
   firstName: string
   lastName: string
+  motherLastName: string | null
   documentNumber: string | null
 }
 
@@ -43,6 +45,7 @@ export interface AttendanceEntryRow {
   enrollmentId: number
   firstName: string
   lastName: string
+  motherLastName: string | null
   /** null = aún sin marcar para esa fecha. */
   statusId: number | null
 }
