@@ -27,9 +27,11 @@ import { AppShell, useWorkspaceContext } from "@/modules/shared"
 
 import { CalendarSheet } from "../components/calendar-sheet"
 import { DateRangePicker } from "../components/date-range-picker"
+import { ExportPopover, type ExportPopoverOptions } from "../components/export"
 import { MonthSelect } from "../components/month-select"
 import { useAttendanceMonth } from "../hooks/use-attendance-month"
 import { useCalendarSettings } from "../hooks/use-calendar-settings"
+import { useExportAttendance } from "../hooks/use-export-attendance"
 import { useSaveAttendanceMonth } from "../hooks/use-save-attendance-month"
 import {
   clampMonthToRange,
@@ -180,6 +182,15 @@ export function AttendanceCalendarPage() {
 
   const monthQuery = useAttendanceMonth(courseId ?? 0, bounds?.from ?? "", bounds?.to ?? "")
   const saveMutation = useSaveAttendanceMonth()
+  const exportMutation = useExportAttendance()
+
+  // Meses exportables: los del período seleccionado (o el mes visible sin período).
+  const exportMonths = useMemo(() => {
+    const from = workspace.data?.periodStartDate
+    const to = workspace.data?.periodEndDate
+    if (from && to) return listMonthOptions(from, to)
+    return month ? [month] : []
+  }, [workspace.data?.periodStartDate, workspace.data?.periodEndDate, month])
 
   const roster = useMemo(() => monthQuery.data?.roster ?? [], [monthQuery.data])
   const records = useMemo(() => monthQuery.data?.records ?? {}, [monthQuery.data])
@@ -238,6 +249,40 @@ export function AttendanceCalendarPage() {
     }
   }
 
+  function handleExport(options: ExportPopoverOptions) {
+    if (!courseId || !month) return
+    exportMutation.mutate(
+      {
+        format: options.format,
+        scope: options.scope,
+        courseId,
+        courseName: courses.find((course) => course.id === courseId)?.name ?? "Curso",
+        periodName: workspace.data?.periodName ?? null,
+        periodFromIso: workspace.data?.periodStartDate ?? null,
+        periodToIso: workspace.data?.periodEndDate ?? null,
+        currentMonth: month,
+        customMonths: options.customMonths,
+        blankValues: options.blankValues,
+        blankRows: options.blankRows,
+        showWeekends,
+        statuses,
+        pageSize: options.pageSize,
+        institutionName: workspace.data?.tenantName ?? "",
+        teacherName: workspace.data?.userName ?? null,
+        logoUrl: workspace.data?.logoUrl ?? null,
+      },
+      {
+        onSuccess: (outcome) => {
+          if (outcome === "saved") toast.success("Asistencia exportada")
+          else toast.info("Exportación cancelada")
+        },
+        onError: (error) => {
+          toast.error(error instanceof Error ? error.message : "No se pudo exportar")
+        },
+      }
+    )
+  }
+
   const ready = workspace.data !== undefined && !coursesQuery.isPending
   const showSheet =
     ready && courseId !== null && courses.length > 0 && roster.length > 0 && month !== null
@@ -265,6 +310,12 @@ export function AttendanceCalendarPage() {
               {dirty ? (
                 <span className="text-xs text-muted-foreground">Cambios sin guardar</span>
               ) : null}
+              <ExportPopover
+                monthsInPeriod={exportMonths}
+                exporting={exportMutation.isPending}
+                disabled={courseId === null}
+                onExport={handleExport}
+              />
               <Button onClick={() => void handleSave()} disabled={!dirty || saveMutation.isPending}>
                 Guardar
               </Button>

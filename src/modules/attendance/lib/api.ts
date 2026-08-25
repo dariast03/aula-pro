@@ -1,7 +1,14 @@
 import { and, asc, eq, gte, inArray, lte } from "drizzle-orm"
 
 import { runDb } from "@/lib/db/run-db"
-import { appSettings, attendanceRecords, enrollments, students } from "@/lib/db/schema"
+import {
+  appSettings,
+  attendanceRecords,
+  courseCategories,
+  courses,
+  enrollments,
+  students,
+} from "@/lib/db/schema"
 
 import { recordKey } from "./calendar"
 import type {
@@ -10,6 +17,50 @@ import type {
   AttendanceUpsert,
   CalendarSettings,
 } from "./types"
+
+/**
+ * Jerarquía de la categoría del curso para el encabezado del PDF:
+ * - categoría raíz → es un área (subjectLabel "Área", sin nivel).
+ * - categoría hija → su padre es la asignatura y ella es el nivel.
+ */
+export interface CourseCategoryInfo {
+  name: string
+  parentName: string | null
+}
+
+export async function getCourseCategoryInfo(courseId: number): Promise<CourseCategoryInfo | null> {
+  return runDb(async (db) => {
+    const courseRows = await db
+      .select({ courseCategoryId: courses.courseCategoryId })
+      .from(courses)
+      .where(eq(courses.id, courseId))
+      .limit(1)
+
+    const categoryId = courseRows[0]?.courseCategoryId
+    if (!categoryId) return null
+
+    const categoryRows = await db
+      .select({ name: courseCategories.name, parentCategoryId: courseCategories.parentCategoryId })
+      .from(courseCategories)
+      .where(eq(courseCategories.id, categoryId))
+      .limit(1)
+
+    const category = categoryRows[0]
+    if (!category) return null
+
+    if (category.parentCategoryId === null) {
+      return { name: category.name, parentName: null }
+    }
+
+    const parentRows = await db
+      .select({ name: courseCategories.name })
+      .from(courseCategories)
+      .where(eq(courseCategories.id, category.parentCategoryId))
+      .limit(1)
+
+    return { name: category.name, parentName: parentRows[0]?.name ?? null }
+  })
+}
 
 /**
  * Planilla mensual: matrícula del curso + registros del mes. Single-table

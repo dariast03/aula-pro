@@ -21,6 +21,7 @@ export interface WorkspaceContext {
   tenantName: string
   legalName: string | null
   directorName: string | null
+  logoUrl: string | null
   userName: string | null
   userEmail: string | null
   periodId: number | null
@@ -61,6 +62,7 @@ export async function fetchWorkspaceContext(
       tenantName: tenant.name,
       legalName: profileRows[0]?.legalName ?? null,
       directorName: profileRows[0]?.defaultDirectorName ?? null,
+      logoUrl: profileRows[0]?.logoUrl ?? null,
       userName: userRows[0]?.name ?? null,
       userEmail: userRows[0]?.email ?? null,
       periodId: period?.id ?? null,
