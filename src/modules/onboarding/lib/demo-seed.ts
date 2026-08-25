@@ -177,9 +177,7 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
       courseIds.push(courseId)
     }
 
-    const studentsPerCourse = courseIds.map(() =>
-      faker.number.int({ min: 15, max: 30 })
-    )
+    const studentsPerCourse = courseIds.map(() => faker.number.int({ min: 15, max: 30 }))
     const totalStudents = studentsPerCourse.reduce((a, b) => a + b, 0)
 
     const docNumbers = uniqueDocNumbers(faker, totalStudents)

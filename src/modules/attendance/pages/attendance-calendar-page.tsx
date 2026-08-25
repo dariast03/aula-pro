@@ -24,6 +24,7 @@ import { useSessionStore } from "@/lib/stores/session"
 import { useAttendanceStatuses } from "@/modules/courses/hooks/use-attendance-statuses"
 import { useCourses } from "@/modules/courses/hooks/use-courses"
 import { AppShell, useWorkspaceContext } from "@/modules/shared"
+import { Route } from "@/routes/attendance/calendar"
 
 import { CalendarSheet } from "../components/calendar-sheet"
 import { DateRangePicker } from "../components/date-range-picker"
@@ -83,7 +84,7 @@ function StatusLegend({ statuses }: { statuses: ReturnType<typeof toStatusOption
 interface CourseSelectProps {
   courses: Array<{ id: number; name: string }>
   value: number | null
-  onValueChange: (courseId: number) => void
+  onValueChange: (courseId: number | null) => void
   className?: string
 }
 
@@ -93,7 +94,7 @@ function CourseSelect({ courses, value, onValueChange, className }: CourseSelect
       value={value === null ? null : String(value)}
       onValueChange={(selected) => {
         if (!selected) {
-          onValueChange(null as unknown as number)
+          onValueChange(null)
         } else {
           onValueChange(Number(selected))
         }
@@ -134,8 +135,12 @@ export function AttendanceCalendarPage() {
   const settingsQuery = useCalendarSettings()
   const showWeekends = settingsQuery.data?.showWeekends ?? false
 
-  // Sin curso preseleccionado: elige explícitamente cuál ver.
-  const [courseId, setCourseId] = useState<number | null>(null)
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const courseId = search.courseId ?? null
+  const setCourseId = (id: number | null) => {
+    void navigate({ search: (prev) => ({ ...prev, courseId: id ?? undefined }), replace: true })
+  }
 
   // Rango: por defecto, inicio y fin del período seleccionado.
   const defaultRange = useMemo<DateRange | undefined>(() => {
@@ -210,9 +215,11 @@ export function AttendanceCalendarPage() {
   const dirty = Object.keys(edits).length > 0
 
   function handleEditCell(enrollmentId: number, date: string, statusId: number | null) {
-    setEditState({
-      key: stateKey,
-      edits: { ...edits, [recordKey(enrollmentId, date)]: statusId },
+    // Funcional: la edición en lote (selección de celdas) dispara varias
+    // llamadas seguidas y cada una debe partir del estado más reciente.
+    setEditState((prev) => {
+      const base = prev.key === stateKey ? prev.edits : {}
+      return { key: stateKey, edits: { ...base, [recordKey(enrollmentId, date)]: statusId } }
     })
   }
 
@@ -411,6 +418,7 @@ export function AttendanceCalendarPage() {
             edits={edits}
             disabledBefore={range?.from ?? null}
             disabledAfter={range?.to ?? null}
+            resetKey={stateKey}
             onEditCell={handleEditCell}
           />
         ) : (

@@ -99,7 +99,7 @@ export const styles = StyleSheet.create({
   },
   leftHeaderText: { fontSize: 7, fontFamily: "Helvetica-Bold", textAlign: "center" },
   numberCell: { backgroundColor: "#ffffff" },
-  nameCell: { backgroundColor: "#ffffff", paddingHorizontal: 3 },
+  nameCell: { backgroundColor: "#ffffff", paddingHorizontal: 3, alignItems: "flex-start" },
   weekCell: { backgroundColor: "#dc2626" },
   weekText: { fontSize: 6, fontFamily: "Helvetica-Bold", color: "#ffffff" },
   dateCell: { backgroundColor: "#ffffff" },
