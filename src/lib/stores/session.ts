@@ -31,7 +31,11 @@ export const useSessionStore = create<SessionState>((set) => ({
 
 // Persiste el store en <dataDir>/tauri-plugin-zustand/session.json.
 // autoStart lo registra al cargar el módulo; saveOnChange escribe al instante.
-export const sessionTauriHandler = createTauriStore("session", useSessionStore, {
-  autoStart: true,
-  saveOnChange: true,
-})
+// Solo en cliente: en SSR/prerender no hay window y las APIs de Tauri fallan.
+export const sessionTauriHandler =
+  typeof window === "undefined"
+    ? null
+    : createTauriStore("session", useSessionStore, {
+        autoStart: true,
+        saveOnChange: true,
+      })
