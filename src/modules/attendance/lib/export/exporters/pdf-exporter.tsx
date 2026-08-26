@@ -5,7 +5,21 @@ const INVALID_FILENAME_CHARS = /[\\/:*?"<>|]/g
 
 function buildFileName(model: AttendanceExportModel): string {
   const safeName = model.courseName.replace(INVALID_FILENAME_CHARS, "").trim() || "curso"
-  return `Asistencia - ${safeName}.pdf`
+  const first = model.sheets[0]
+  const last = model.sheets[model.sheets.length - 1]
+
+  // Nombre claro: incluye año/curso/periodo/mes para que se entienda en DOCUMENTS.
+  let suffix = ""
+  if (model.sheets.length === 1 && first) {
+    suffix = ` - ${first.title}`
+  } else if (model.periodName) {
+    suffix = ` - ${model.periodName}`
+  } else if (first && last) {
+    suffix = first.title === last.title ? ` - ${first.title}` : ` - ${first.title} a ${last.title}`
+  }
+
+  const raw = `Asistencia - ${safeName}${suffix}.pdf`
+  return raw.replace(INVALID_FILENAME_CHARS, "").trim() || "Asistencia.pdf"
 }
 
 /**

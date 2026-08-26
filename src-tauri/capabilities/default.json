@@ -9,6 +9,7 @@
     "log:default",
     "dialog:default",
     "fs:default",
+    "core:path:default",
     "libsql:default",
     "zustand:default",
     "core:event:default",
@@ -33,6 +34,34 @@
         { "path": "$DOCUMENT/**" },
         { "path": "$DOWNLOAD/**" }
       ]
+    },
+    {
+      "identifier": "fs:allow-mkdir",
+      "allow": [
+        { "path": "$HOME/**" },
+        { "path": "$DESKTOP/**" },
+        { "path": "$DOCUMENT/**" },
+        { "path": "$DOWNLOAD/**" },
+        { "path": "$APPDATA/**" }
+      ]
+    },
+    {
+      "identifier": "fs:allow-exists",
+      "allow": [
+        { "path": "$HOME/**" },
+        { "path": "$DESKTOP/**" },
+        { "path": "$DOCUMENT/**" },
+        { "path": "$DOWNLOAD/**" },
+        { "path": "$APPDATA/**" }
+      ]
+    },
+    {
+      "identifier": "opener:allow-open-path",
+      "allow": [{ "path": "$DOCUMENT/**" }, { "path": "$HOME/**" }, { "path": "$APPDATA/**" }]
+    },
+    {
+      "identifier": "opener:allow-reveal-item-in-dir",
+      "allow": [{ "path": "$DOCUMENT/**" }, { "path": "$HOME/**" }, { "path": "$APPDATA/**" }]
     }
   ]
 }

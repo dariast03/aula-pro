@@ -16,10 +16,10 @@ bunx tauri signer generate -w "$HOME\.tauri\aula-pro.key"
 - Te pedirá una **contraseña**. Pon una guárdala en tu password manager (la vas a necesitar siempre).
 - Genera dos archivos:
 
-| Archivo | Qué es | Dónde va |
-|---|---|---|
-| `%USERPROFILE%\.tauri\aula-pro.key` | **Llave PRIVADA** (firma los builds) | Nunca se compone ni se sube a ningún repo. GitHub secrets y tu backup. |
-| `%USERPROFILE%\.tauri\aula-pro.key.pub` | Llave PÚBLICA (verifica las firmas) | Se pega en `src-tauri/tauri.conf.json`. |
+| Archivo                                 | Qué es                               | Dónde va                                                               |
+| --------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------- |
+| `%USERPROFILE%\.tauri\aula-pro.key`     | **Llave PRIVADA** (firma los builds) | Nunca se compone ni se sube a ningún repo. GitHub secrets y tu backup. |
+| `%USERPROFILE%\.tauri\aula-pro.key.pub` | Llave PÚBLICA (verifica las firmas)  | Se pega en `src-tauri/tauri.conf.json`.                                |
 
 > ⚠️ **Backup obligatorio**: si pierdes la `.key` (o la contraseña), ya no podrás publicar
 > actualizaciones para nadie que tenga la app instalada. Tendrían que desinstalar y reinstalar.
@@ -54,10 +54,10 @@ El workflow firma en la nube con tu llave privada vía secrets (nunca viaja en e
 1. Ve a tu repo (privado) → **Settings → Secrets and variables → Actions**.
 2. Crea estos dos **repository secrets**:
 
-| Name | Value |
-|---|---|
-| `TAURI_SIGNING_PRIVATE_KEY` | Contenido **completo** de `%USERPROFILE%\.tauri\aula-pro.key` (texto plano, incluye las líneas `BEGIN...KEY` / `END...KEY`) |
-| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | La contraseña que le pusiste a la llave |
+| Name                                 | Value                                                                                                                       |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `TAURI_SIGNING_PRIVATE_KEY`          | Contenido **completo** de `%USERPROFILE%\.tauri\aula-pro.key` (texto plano, incluye las líneas `BEGIN...KEY` / `END...KEY`) |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | La contraseña que le pusiste a la llave                                                                                     |
 
 Atajo para copiar la privada al portapapeles:
 
@@ -81,14 +81,14 @@ Con `createUpdaterArtifacts: true`, **todo** `tauri build` exige la llave en var
 $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content "$HOME\.tauri\aula-pro.key" -Raw
 $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = "tu-contraseña"
 
-bun tauri build --bundles msi
+bun tauri build --bundles nsis
 ```
 
-Salida esperada en `src-tauri\target\release\bundle\msi\`:
+Salida esperada en `src-tauri\target\release\bundle\nsis\`:
 
 ```
-aula-pro_0.1.0_x64_en-US.msi        ← instalador (también sirve como artifact de update)
-aula-pro_0.1.0_x64_en-US.msi.sig    ← firma que valida el updater
+aula-pro_0.1.0_x64-setup.exe        ← instalador (también sirve como artifact de update)
+aula-pro_0.1.0_x64-setup.exe.sig    ← firma que valida el updater
 ```
 
 Si sale el error `A public key has been found, but no private key...` es que faltaron las env vars.
@@ -105,9 +105,9 @@ git tag v0.1.1
 git push origin v0.1.1
 ```
 
-4. GitHub → **Actions** → workflow *Release* → corre solo Windows, firma el MSI con tus secrets,
-   y crea un **release draft** con el `.msi`, el `.sig` y el portable `.exe`.
-5. Revisa el draft en **Releases** y publícalo (botón *Publish*).
+4. GitHub → **Actions** → workflow _Release_ → un job de Windows compila **x64** firmado con tus
+   secrets y crea un **release draft** con el `-setup.exe`, su `.sig` y el portable `.exe` x64.
+5. Revisa el draft en **Releases** y publícalo (botón _Publish_).
 6. A los ~60 s (cache del servidor), las apps instaladas detectan la nueva versión al abrirse o
    desde Configuración → "Buscar actualizaciones".
 

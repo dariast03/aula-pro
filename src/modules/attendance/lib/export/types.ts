@@ -99,3 +99,16 @@ export interface Exporter {
 }
 
 export type ExportOutcome = "saved" | "cancelled"
+
+export interface ExportSuccess {
+  outcome: "saved"
+  filePath: string
+  fileName: string
+  bytes: Uint8Array
+}
+
+export interface ExportCancelled {
+  outcome: "cancelled"
+}
+
+export type ExportResult = ExportSuccess | ExportCancelled

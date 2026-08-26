@@ -29,6 +29,7 @@ import { Route } from "@/routes/attendance/calendar"
 import { CalendarSheet } from "../components/calendar-sheet"
 import { DateRangePicker } from "../components/date-range-picker"
 import { ExportPopover, type ExportPopoverOptions } from "../components/export"
+import { ExportResultDialog } from "../components/export/export-result-dialog"
 import { MonthSelect } from "../components/month-select"
 import { useAttendanceMonth } from "../hooks/use-attendance-month"
 import { useCalendarSettings } from "../hooks/use-calendar-settings"
@@ -47,6 +48,7 @@ import {
   toStatusOptions,
   type MonthOption,
 } from "../lib/calendar"
+import type { ExportSuccess } from "../lib/export/types"
 import type { AttendanceDelete, AttendanceUpsert } from "../lib/types"
 
 function GridSkeleton() {
@@ -188,6 +190,7 @@ export function AttendanceCalendarPage() {
   const monthQuery = useAttendanceMonth(courseId ?? 0, bounds?.from ?? "", bounds?.to ?? "")
   const saveMutation = useSaveAttendanceMonth()
   const exportMutation = useExportAttendance()
+  const [exportResult, setExportResult] = useState<ExportSuccess | null>(null)
 
   // Meses exportables: los del período seleccionado (o el mes visible sin período).
   const exportMonths = useMemo(() => {
@@ -258,36 +261,38 @@ export function AttendanceCalendarPage() {
 
   function handleExport(options: ExportPopoverOptions) {
     if (!courseId || !month) return
-    exportMutation.mutate(
-      {
-        format: options.format,
-        scope: options.scope,
-        courseId,
-        courseName: courses.find((course) => course.id === courseId)?.name ?? "Curso",
-        periodName: workspace.data?.periodName ?? null,
-        periodFromIso: workspace.data?.periodStartDate ?? null,
-        periodToIso: workspace.data?.periodEndDate ?? null,
-        currentMonth: month,
-        customMonths: options.customMonths,
-        blankValues: options.blankValues,
-        blankRows: options.blankRows,
-        showWeekends,
-        statuses,
-        pageSize: options.pageSize,
-        institutionName: workspace.data?.tenantName ?? "",
-        teacherName: workspace.data?.userName ?? null,
-        logoUrl: workspace.data?.logoUrl ?? null,
+    const request = {
+      format: options.format,
+      scope: options.scope,
+      courseId,
+      courseName: courses.find((course) => course.id === courseId)?.name ?? "Curso",
+      periodName: workspace.data?.periodName ?? null,
+      periodFromIso: workspace.data?.periodStartDate ?? null,
+      periodToIso: workspace.data?.periodEndDate ?? null,
+      currentMonth: month,
+      customMonths: options.customMonths,
+      blankValues: options.blankValues,
+      blankRows: options.blankRows,
+      showWeekends,
+      statuses,
+      pageSize: options.pageSize,
+      institutionName: workspace.data?.tenantName ?? "",
+      teacherName: workspace.data?.userName ?? null,
+      logoUrl: workspace.data?.logoUrl ?? null,
+    } as const
+
+    const promise = exportMutation.mutateAsync(request)
+    toast.promise(promise, {
+      loading: "Generando PDF…",
+      success: (result) => {
+        if (result.outcome === "cancelled") return "Exportación cancelada"
+        return "PDF generado"
       },
-      {
-        onSuccess: (outcome) => {
-          if (outcome === "saved") toast.success("Asistencia exportada")
-          else toast.info("Exportación cancelada")
-        },
-        onError: (error) => {
-          toast.error(error instanceof Error ? error.message : "No se pudo exportar")
-        },
-      }
-    )
+      error: (error) => (error instanceof Error ? error.message : "No se pudo exportar"),
+    })
+    void promise.then((result) => {
+      if (result.outcome === "saved") setExportResult(result)
+    })
   }
 
   const ready = workspace.data !== undefined && !coursesQuery.isPending
@@ -424,6 +429,18 @@ export function AttendanceCalendarPage() {
         ) : (
           <GridSkeleton />
         )}
+
+        {exportResult ? (
+          <ExportResultDialog
+            open
+            onOpenChange={(open) => {
+              if (!open) setExportResult(null)
+            }}
+            fileName={exportResult.fileName}
+            filePath={exportResult.filePath}
+            bytes={exportResult.bytes}
+          />
+        ) : null}
       </div>
     </AppShell>
   )

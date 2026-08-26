@@ -12,11 +12,9 @@ import {
   FieldLegend,
   FieldSeparator,
   FieldSet,
-  FieldTitle,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   Select,
   SelectContent,
@@ -81,7 +79,7 @@ export function ExportPopover({
   const [scope, setScope] = useState<ExportScope>("all")
   const [customMonths, setCustomMonths] = useState<MonthOption[]>([])
   const [blankValues, setBlankValues] = useState(false)
-  const [blankRows, setBlankRows] = useState(0)
+  const [blankRowsInput, setBlankRowsInput] = useState("0")
   const [pageSize, setPageSize] = useState<ExportPageSizeId>(DEFAULT_PAGE_SIZE)
 
   const customReady = scope !== "custom" || customMonths.length > 0
@@ -89,6 +87,8 @@ export function ExportPopover({
 
   function handleExport() {
     setOpen(false)
+    const raw = blankRowsInput.trim() === "" ? 0 : Number(blankRowsInput)
+    const blankRows = Number.isFinite(raw) ? Math.min(50, Math.max(0, Math.floor(raw))) : 0
     onExport({ format, scope, customMonths, blankValues, blankRows, pageSize })
   }
 
@@ -111,7 +111,7 @@ export function ExportPopover({
       <PopoverContent className="w-84" align="end">
         <FieldSet>
           <FieldLegend>Exportar asistencia</FieldLegend>
-          <FieldGroup>
+          <FieldGroup className="gap-4">
             <Field>
               <FieldLabel htmlFor="export-format">Tipo de archivo</FieldLabel>
               <Select
@@ -170,31 +170,38 @@ export function ExportPopover({
             <FieldSeparator />
 
             <Field>
-              <FieldLabel>Páginas</FieldLabel>
+              <FieldLabel htmlFor="export-scope">Páginas</FieldLabel>
               <FieldDescription>Qué meses incluir en el documento.</FieldDescription>
-              <RadioGroup
+              <Select
                 value={scope}
                 onValueChange={(value) => {
-                  if (typeof value === "string") setScope(value as ExportScope)
+                  if (value) setScope(value as ExportScope)
                 }}
-                className="gap-2"
               >
-                {SCOPES.map((option) => (
-                  <FieldLabel key={option.value} htmlFor={`export-scope-${option.value}`}>
-                    <Field orientation="horizontal">
-                      <RadioGroupItem
-                        value={option.value}
-                        id={`export-scope-${option.value}`}
-                        className="mt-0.5"
-                      />
-                      <FieldContent>
-                        <FieldTitle>{option.title}</FieldTitle>
-                        <FieldDescription>{option.description}</FieldDescription>
-                      </FieldContent>
-                    </Field>
-                  </FieldLabel>
-                ))}
-              </RadioGroup>
+                <SelectTrigger id="export-scope" className="w-full">
+                  <SelectValue>
+                    {(value: string | null) =>
+                      SCOPES.find((option) => option.value === value)?.title ?? "Todas"
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {SCOPES.map((option) => (
+                    <SelectItem
+                      key={option.value}
+                      value={option.value}
+                      className="items-start py-2.5 [&>span]:items-start"
+                    >
+                      <span className="flex flex-col items-start gap-0.5 text-left">
+                        <span className="text-sm leading-none font-medium">{option.title}</span>
+                        <span className="text-xs leading-none font-normal text-muted-foreground">
+                          {option.description}
+                        </span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
 
             {scope === "custom" ? (
@@ -235,12 +242,20 @@ export function ExportPopover({
                 min={0}
                 max={50}
                 step={1}
-                value={blankRows}
-                onChange={(event) => {
-                  const parsed = Number(event.target.value)
-                  setBlankRows(
-                    Number.isFinite(parsed) ? Math.min(50, Math.max(0, Math.floor(parsed))) : 0
-                  )
+                value={blankRowsInput}
+                onChange={(event) => setBlankRowsInput(event.target.value)}
+                onBlur={() => {
+                  if (blankRowsInput.trim() === "") {
+                    setBlankRowsInput("0")
+                    return
+                  }
+                  const parsed = Number(blankRowsInput)
+                  if (!Number.isFinite(parsed)) {
+                    setBlankRowsInput("0")
+                    return
+                  }
+                  const clamped = Math.min(50, Math.max(0, Math.floor(parsed)))
+                  setBlankRowsInput(String(clamped))
                 }}
                 className="h-8 w-20"
               />
@@ -264,7 +279,7 @@ export function ExportPopover({
           </FieldGroup>
         </FieldSet>
 
-        <FieldSeparator className="my-4" />
+        <FieldSeparator />
 
         <Button onClick={handleExport} disabled={!canExport} className="w-full">
           {exporting ? <LoaderCircleIcon className="animate-spin" /> : <DownloadIcon />}
