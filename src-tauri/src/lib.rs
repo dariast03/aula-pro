@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use tauri::{webview::PageLoadEvent};
+use tauri::webview::PageLoadEvent;
 use tauri_plugin_log::{Target, TargetKind};
 use tauri_plugin_opener::OpenerExt;
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
@@ -136,14 +136,15 @@ pub fn run() {
     eprintln!("libsql base_path: {}", db_base.display());
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(
-            tauri_plugin_libsql::init_with_config(tauri_plugin_libsql::Config {
+        .plugin(tauri_plugin_libsql::init_with_config(
+            tauri_plugin_libsql::Config {
                 base_path: Some(db_base),
                 encryption: None,
-            }),
-        )
+            },
+        ))
         .plugin(
             tauri_plugin_log::Builder::new()
                 .targets([

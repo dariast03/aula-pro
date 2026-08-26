@@ -28,6 +28,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -35,5 +36,16 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ4OTk3MkNFQjJEODk3QkUKUldTK2w5aXl6bktaU0JZN2RRSnR4Z3J6WnQ2TlRCY3RNMDBuVnB3UFZEOVg0OXJPUUJUeE9YbEsK",
+      "endpoints": [
+        "https://aula-pro-update-server.pages.dev/aulapro/stable/{{target}}/{{arch}}/{{current_version}}"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
