@@ -8,6 +8,7 @@ import { DebugPanel } from "../components/debug-panel"
 import { ExternalLinkGuard } from "../components/external-link-guard"
 import { Toaster } from "../components/ui/sonner"
 import { queryClient } from "../lib/query-client"
+import { AppUpdateWatcher } from "../modules/shared"
 
 import appCss from "../styles.css?url"
 
@@ -53,6 +54,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <main data-ui-scroll-container>
             <QueryClientProvider client={queryClient}>
               <ExternalLinkGuard />
+              <AppUpdateWatcher />
               {import.meta.env.DEV ? <DebugPanel /> : null}
               {children}
             </QueryClientProvider>

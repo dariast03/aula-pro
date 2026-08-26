@@ -1,7 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { invoke } from "@tauri-apps/api/core"
-import { DatabaseZapIcon, LoaderCircleIcon } from "lucide-react"
-import { Settings2Icon } from "lucide-react"
+import {
+  ArrowDownToLineIcon,
+  DatabaseZapIcon,
+  LoaderCircleIcon,
+  RefreshCwIcon,
+  Settings2Icon,
+} from "lucide-react"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
@@ -21,7 +26,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { resetLocalDatabase } from "@/lib/db"
 import { formatDbError } from "@/lib/db/errors"
 import { useSessionStore } from "@/lib/stores/session"
-import { AppShell } from "@/modules/shared"
+import { AppShell, useAppUpdates } from "@/modules/shared"
 
 interface DbFileInfo {
   path: string
@@ -134,9 +139,110 @@ export function SettingsPage() {
         </div>
 
         <div className="flex max-w-2xl flex-col gap-4">
+          <UpdatesCard />
           <StorageCard />
         </div>
       </div>
     </AppShell>
+  )
+}
+
+function formatProgress(downloadedBytes: number, totalBytes: number | null): string {
+  const downloadedMb = (downloadedBytes / (1024 * 1024)).toFixed(1)
+  if (!totalBytes) return `${downloadedMb} MB`
+  const totalMb = (totalBytes / (1024 * 1024)).toFixed(1)
+  const percent = Math.min(100, Math.round((downloadedBytes / totalBytes) * 100))
+  return `${percent}% (${downloadedMb} MB de ${totalMb} MB)`
+}
+
+function UpdatesCard() {
+  const { update, status, error, progress, currentVersion, checkForUpdate, install } =
+    useAppUpdates()
+
+  const checking = status === "checking"
+  const downloading = status === "downloading" || status === "installing"
+
+  async function handleCheck() {
+    const result = await checkForUpdate()
+
+    if (!result.ok) {
+      toast.error("No se pudo buscar actualizaciones", {
+        description: result.errorMessage ?? undefined,
+      })
+      return
+    }
+
+    if (!result.update) {
+      toast.success(`Ya tienes la última versión (${result.currentVersion})`)
+    }
+  }
+
+  function handleInstall() {
+    void install()
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <RefreshCwIcon className="size-4 text-primary" />
+          Actualizaciones
+        </CardTitle>
+        <CardDescription>
+          La app busca novedades automáticamente al abrirla. También puedes buscarlas aquí.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3 text-sm">
+        <div className="rounded-md border bg-muted/40 px-3 py-2">
+          <p className="text-xs text-muted-foreground">Versión instalada</p>
+          <p className="font-mono text-xs">{currentVersion}</p>
+        </div>
+
+        {error ? <p className="text-xs text-destructive">{error}</p> : null}
+
+        {update ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2">
+            <span className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium">Versión {update.version} disponible</span>
+              {downloading && progress ? (
+                <span className="text-xs text-muted-foreground">
+                  Descargando… {formatProgress(progress.downloadedBytes, progress.totalBytes)}
+                </span>
+              ) : (
+                <span className="text-xs text-muted-foreground">
+                  Se descarga e instala en un clic. La app se reinicia sola.
+                </span>
+              )}
+            </span>
+            <Button
+              size="sm"
+              onClick={handleInstall}
+              disabled={downloading || status === "installed"}
+            >
+              {status === "installed" ? (
+                "Instalada"
+              ) : (
+                <>
+                  <ArrowDownToLineIcon />
+                  Instalar
+                </>
+              )}
+            </Button>
+          </div>
+        ) : (
+          <div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void handleCheck()}
+              disabled={checking}
+            >
+              {checking ? <LoaderCircleIcon className="animate-spin" /> : null}
+              Buscar actualizaciones
+            </Button>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   )
 }
