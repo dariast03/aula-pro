@@ -13,6 +13,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command"
+
 import type { AppPath, NavMainItem, NavSubItem } from "./sidebar-items"
 import { sidebarItems } from "./sidebar-items"
 
@@ -158,17 +159,13 @@ export function SearchDialog() {
       >
         <SearchIcon data-icon="inline-start" />
         Buscar
-        <kbd className="inline-flex h-5 items-center gap-1 rounded border bg-muted px-1.5 font-medium text-[10px] select-none">
+        <kbd className="inline-flex h-5 items-center gap-1 rounded border bg-muted px-1.5 text-[10px] font-medium select-none">
           <span className="text-xs">⌘</span>J
         </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={handleOpenChange}>
         <Command>
-          <CommandInput
-            placeholder="Buscar página..."
-            value={query}
-            onValueChange={setQuery}
-          />
+          <CommandInput placeholder="Buscar página..." value={query} onValueChange={setQuery} />
           <CommandList>
             <CommandEmpty>No se encontraron resultados.</CommandEmpty>
             {query ? renderGroups(searchItems) : renderGroups(recommendations)}

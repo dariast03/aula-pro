@@ -263,136 +263,134 @@ export function GradesPage() {
   }, [])
 
   return (
-
-      <div className="flex flex-1 flex-col gap-6 p-6">
-        <div className="flex items-center gap-3">
-          <GraduationCap className="size-8 text-primary" />
-          <div>
-            <h1 className="text-2xl font-bold">Calificaciones</h1>
-            <p className="text-muted-foreground">Gestión de notas de estudiantes con hucre</p>
-          </div>
+    <div className="flex flex-1 flex-col gap-6 p-6">
+      <div className="flex items-center gap-3">
+        <GraduationCap className="size-8 text-primary" />
+        <div>
+          <h1 className="text-2xl font-bold">Calificaciones</h1>
+          <p className="text-muted-foreground">Gestión de notas de estudiantes con hucre</p>
         </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm text-muted-foreground">Promedio General</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{estadisticas.promedioGeneral}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm text-muted-foreground">Total Estudiantes</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{estadisticas.total}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm text-muted-foreground">Aprobados</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-500">{estadisticas.aprobados}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm text-muted-foreground">Destacados (9+)</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-blue-500">{estadisticas.destacados}</div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="size-4" />
-              Lista de Estudiantes
-            </CardTitle>
-            <div className="flex gap-2">
-              <Button size="sm" onClick={handleImportXlsx} variant="outline">
-                <Upload className="mr-1 size-3" />
-                Importar XLSX
-              </Button>
-              <Button size="sm" onClick={handleImportCsv} variant="outline">
-                <FileText className="mr-1 size-3" />
-                Importar CSV
-              </Button>
-              <Button size="sm" onClick={handleExportXlsx}>
-                <Download className="mr-1 size-3" />
-                Exportar XLSX
-              </Button>
-              <Button size="sm" onClick={handleExportCsv} variant="secondary">
-                <Download className="mr-1 size-3" />
-                Exportar CSV
-              </Button>
-              <Button size="sm" onClick={handleReset} variant="ghost">
-                Reiniciar
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-12">ID</TableHead>
-                  <TableHead>Nombre</TableHead>
-                  <TableHead className="text-center">Matemáticas</TableHead>
-                  <TableHead className="text-center">Lenguaje</TableHead>
-                  <TableHead className="text-center">Ciencias</TableHead>
-                  <TableHead className="text-center">Promedio</TableHead>
-                  <TableHead className="text-center">Estado</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {estudiantes.map((est) => {
-                  const estado = getEstado(est.promedio)
-                  return (
-                    <TableRow key={est.id}>
-                      <TableCell className="font-medium">{est.id}</TableCell>
-                      <TableCell>{est.nombre}</TableCell>
-                      <TableCell className="text-center">{est.matematicas.toFixed(1)}</TableCell>
-                      <TableCell className="text-center">{est.lenguaje.toFixed(1)}</TableCell>
-                      <TableCell className="text-center">{est.ciencias.toFixed(1)}</TableCell>
-                      <TableCell className="text-center font-bold">
-                        {est.promedio.toFixed(1)}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Badge variant={estado.variant}>{estado.label}</Badge>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-
-        {status && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                {isError ? (
-                  <AlertCircle className="size-4 text-destructive" />
-                ) : (
-                  <CheckCircle className="size-4 text-green-500" />
-                )}
-                Resultado
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <pre className="max-h-32 overflow-auto rounded-md bg-muted p-4 text-sm whitespace-pre-wrap">
-                {status}
-              </pre>
-            </CardContent>
-          </Card>
-        )}
       </div>
 
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-muted-foreground">Promedio General</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{estadisticas.promedioGeneral}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-muted-foreground">Total Estudiantes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{estadisticas.total}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-muted-foreground">Aprobados</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-500">{estadisticas.aprobados}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-muted-foreground">Destacados (9+)</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-blue-500">{estadisticas.destacados}</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="flex items-center gap-2">
+            <TrendingUp className="size-4" />
+            Lista de Estudiantes
+          </CardTitle>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={handleImportXlsx} variant="outline">
+              <Upload className="mr-1 size-3" />
+              Importar XLSX
+            </Button>
+            <Button size="sm" onClick={handleImportCsv} variant="outline">
+              <FileText className="mr-1 size-3" />
+              Importar CSV
+            </Button>
+            <Button size="sm" onClick={handleExportXlsx}>
+              <Download className="mr-1 size-3" />
+              Exportar XLSX
+            </Button>
+            <Button size="sm" onClick={handleExportCsv} variant="secondary">
+              <Download className="mr-1 size-3" />
+              Exportar CSV
+            </Button>
+            <Button size="sm" onClick={handleReset} variant="ghost">
+              Reiniciar
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-12">ID</TableHead>
+                <TableHead>Nombre</TableHead>
+                <TableHead className="text-center">Matemáticas</TableHead>
+                <TableHead className="text-center">Lenguaje</TableHead>
+                <TableHead className="text-center">Ciencias</TableHead>
+                <TableHead className="text-center">Promedio</TableHead>
+                <TableHead className="text-center">Estado</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {estudiantes.map((est) => {
+                const estado = getEstado(est.promedio)
+                return (
+                  <TableRow key={est.id}>
+                    <TableCell className="font-medium">{est.id}</TableCell>
+                    <TableCell>{est.nombre}</TableCell>
+                    <TableCell className="text-center">{est.matematicas.toFixed(1)}</TableCell>
+                    <TableCell className="text-center">{est.lenguaje.toFixed(1)}</TableCell>
+                    <TableCell className="text-center">{est.ciencias.toFixed(1)}</TableCell>
+                    <TableCell className="text-center font-bold">
+                      {est.promedio.toFixed(1)}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant={estado.variant}>{estado.label}</Badge>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {status && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              {isError ? (
+                <AlertCircle className="size-4 text-destructive" />
+              ) : (
+                <CheckCircle className="size-4 text-green-500" />
+              )}
+              Resultado
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <pre className="max-h-32 overflow-auto rounded-md bg-muted p-4 text-sm whitespace-pre-wrap">
+              {status}
+            </pre>
+          </CardContent>
+        </Card>
+      )}
+    </div>
   )
 }

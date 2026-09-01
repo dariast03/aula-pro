@@ -23,6 +23,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
+
 import type {
   AppPath,
   NavBadge,
@@ -65,7 +66,7 @@ interface NavCollapsibleItemProps {
 
 function CollapsedIconFallback({ title }: { title: string }) {
   return (
-    <span className="flex size-4 shrink-0 items-center justify-center rounded-xs font-medium text-[10px] outline">
+    <span className="flex size-4 shrink-0 items-center justify-center rounded-xs text-[10px] font-medium outline">
       {title.slice(0, 1)}
     </span>
   )
@@ -84,8 +85,7 @@ export function NavMain({ items }: NavMainProps) {
 
   const hasActiveSubItem = (subItems: NavSubItem[]): boolean => {
     return subItems.some(
-      (sub) =>
-        path === sub.url || (sub.subItems?.length ? hasActiveSubItem(sub.subItems) : false)
+      (sub) => path === sub.url || (sub.subItems?.length ? hasActiveSubItem(sub.subItems) : false)
     )
   }
 
@@ -134,7 +134,11 @@ function NavItem({ item, isItemActive, isSubItemActive, isSubmenuOpen }: NavItem
 
   if (!hasSubItems(item)) {
     return (
-      <NavLinkItem item={item} isActive={isItemActive(item)} showIconFallback={isCollapsedDesktop} />
+      <NavLinkItem
+        item={item}
+        isActive={isItemActive(item)}
+        showIconFallback={isCollapsedDesktop}
+      />
     )
   }
 
@@ -175,11 +179,7 @@ function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
         tooltip={item.title}
         isActive={isActive}
       >
-        {Icon ? (
-          <Icon />
-        ) : showIconFallback ? (
-          <CollapsedIconFallback title={item.title} />
-        ) : null}
+        {Icon ? <Icon /> : showIconFallback ? <CollapsedIconFallback title={item.title} /> : null}
         <span>{item.title}</span>
       </SidebarMenuButton>
       <NavBadgeComponent badge={item.badge} />
@@ -264,7 +264,11 @@ function NavCollapsibleItem({
       <CollapsibleContent>
         <SidebarMenuSub>
           {item.subItems.map((subItem) => (
-            <NavSubItemContent key={subItem.id} subItem={subItem} isSubItemActive={isSubItemActive} />
+            <NavSubItemContent
+              key={subItem.id}
+              subItem={subItem}
+              isSubItemActive={isSubItemActive}
+            />
           ))}
         </SidebarMenuSub>
       </CollapsibleContent>
@@ -310,7 +314,11 @@ function NavSubItemContent({
           <CollapsibleContent>
             <SidebarMenuSub>
               {subItem.subItems!.map((child) => (
-                <NavSubItemContent key={child.id} subItem={child} isSubItemActive={isSubItemActive} />
+                <NavSubItemContent
+                  key={child.id}
+                  subItem={child}
+                  isSubItemActive={isSubItemActive}
+                />
               ))}
             </SidebarMenuSub>
           </CollapsibleContent>
@@ -345,7 +353,7 @@ function NavBadgeComponent({ badge }: { badge?: NavBadge }) {
   return (
     <SidebarMenuBadge
       className={cn(
-        "capitalize rounded-sm border",
+        "rounded-sm border capitalize",
         badge === "new" &&
           "border-green-600 text-green-600 peer-hover/menu-button:text-green-600 peer-data-active/menu-button:text-green-600",
         badge === "soon" && "border-muted-foreground text-muted-foreground"

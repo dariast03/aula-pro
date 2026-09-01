@@ -8,6 +8,9 @@ import {
   courses,
   enrollmentStatuses,
   enrollments,
+  gradeCategories,
+  gradeItems,
+  grades,
   periods,
   students,
   tenants,
@@ -573,5 +576,252 @@ export async function listActiveAreas(): Promise<ActiveAreaRow[]> {
       .from(courseCategories)
       .where(and(eq(courseCategories.tenantId, tenantId), isNull(courseCategories.deletedAt)))
       .orderBy(asc(courseCategories.name))
+  })
+}
+
+// ─── Grade structure (categorías + items) ───────────────────────────────────
+
+export interface GradeCategoryRow {
+  id: number
+  courseId: number
+  parentCategoryId: number | null
+  name: string
+  maxScore: number
+  aggregationMethod: "AVERAGE" | "SUM"
+  order: number
+}
+
+export interface GradeItemRow {
+  id: number
+  courseId: number
+  gradeCategoryId: number
+  name: string
+  maxScore: number
+  order: number
+}
+
+export interface GradeStructure {
+  categories: GradeCategoryRow[]
+  items: GradeItemRow[]
+}
+
+export async function listGradeStructure(courseId: number): Promise<GradeStructure> {
+  return runDb(async (db) => {
+    const categories = await db
+      .select({
+        id: gradeCategories.id,
+        courseId: gradeCategories.courseId,
+        parentCategoryId: gradeCategories.parentCategoryId,
+        name: gradeCategories.name,
+        maxScore: gradeCategories.maxScore,
+        aggregationMethod: gradeCategories.aggregationMethod,
+        order: gradeCategories.order,
+      })
+      .from(gradeCategories)
+      .where(eq(gradeCategories.courseId, courseId))
+      .orderBy(asc(gradeCategories.order), asc(gradeCategories.id))
+
+    const items = await db
+      .select({
+        id: gradeItems.id,
+        courseId: gradeItems.courseId,
+        gradeCategoryId: gradeItems.gradeCategoryId,
+        name: gradeItems.name,
+        maxScore: gradeItems.maxScore,
+        order: gradeItems.order,
+      })
+      .from(gradeItems)
+      .where(eq(gradeItems.courseId, courseId))
+      .orderBy(asc(gradeItems.order), asc(gradeItems.id))
+
+    return { categories, items }
+  })
+}
+
+export async function createGradeCategory(input: {
+  courseId: number
+  parentCategoryId: number | null
+  name: string
+  maxScore: number
+  aggregationMethod: "AVERAGE" | "SUM"
+}): Promise<number> {
+  return runDb(async (db) => {
+    const siblings = await db
+      .select({ order: gradeCategories.order })
+      .from(gradeCategories)
+      .where(
+        and(
+          eq(gradeCategories.courseId, input.courseId),
+          input.parentCategoryId === null
+            ? isNull(gradeCategories.parentCategoryId)
+            : eq(gradeCategories.parentCategoryId, input.parentCategoryId)
+        )
+      )
+      .orderBy(desc(gradeCategories.order))
+      .limit(1)
+    const nextOrder = (siblings[0]?.order ?? -1) + 1
+    const inserted = await db
+      .insert(gradeCategories)
+      .values({
+        courseId: input.courseId,
+        parentCategoryId: input.parentCategoryId,
+        name: input.name.trim(),
+        maxScore: input.maxScore,
+        aggregationMethod: input.aggregationMethod,
+        order: nextOrder,
+      })
+      .returning({ id: gradeCategories.id })
+    const id = inserted[0]?.id
+    if (id === undefined) throw new Error("no se pudo crear la categoría")
+    return id
+  })
+}
+
+export async function updateGradeCategory(
+  id: number,
+  input: { name: string; maxScore: number; aggregationMethod: "AVERAGE" | "SUM" }
+): Promise<void> {
+  await runDb(async (db) => {
+    await db
+      .update(gradeCategories)
+      .set({
+        name: input.name.trim(),
+        maxScore: input.maxScore,
+        aggregationMethod: input.aggregationMethod,
+      })
+      .where(eq(gradeCategories.id, id))
+  })
+}
+
+export async function deleteGradeCategory(id: number): Promise<void> {
+  await runDb(async (db) => {
+    // Recolectar recursivamente todos los ids descendientes
+    const allCats = await db
+      .select({ id: gradeCategories.id, parentCategoryId: gradeCategories.parentCategoryId })
+      .from(gradeCategories)
+
+    const toDelete = new Set<number>([id])
+    let expanded = true
+    while (expanded) {
+      expanded = false
+      for (const cat of allCats) {
+        if (
+          cat.parentCategoryId !== null &&
+          toDelete.has(cat.parentCategoryId) &&
+          !toDelete.has(cat.id)
+        ) {
+          toDelete.add(cat.id)
+          expanded = true
+        }
+      }
+    }
+    const categoryIds = [...toDelete]
+
+    // Items pertenecientes a esas categorías
+    const itemRows = await db
+      .select({ id: gradeItems.id })
+      .from(gradeItems)
+      .where(inArray(gradeItems.gradeCategoryId, categoryIds))
+
+    const itemIds = itemRows.map((r) => r.id)
+
+    if (itemIds.length > 0) {
+      await db.delete(grades).where(inArray(grades.gradeItemId, itemIds))
+      await db.delete(gradeItems).where(inArray(gradeItems.id, itemIds))
+    }
+
+    await db.delete(gradeCategories).where(inArray(gradeCategories.id, categoryIds))
+  })
+}
+
+export async function reorderGradeCategories(input: {
+  courseId: number
+  parentCategoryId: number | null
+  orderedIds: number[]
+}): Promise<void> {
+  await runDb(async (db) => {
+    for (let index = 0; index < input.orderedIds.length; index += 1) {
+      const catId = input.orderedIds[index]
+      if (catId === undefined) continue
+      await db
+        .update(gradeCategories)
+        .set({ order: index })
+        .where(
+          and(
+            eq(gradeCategories.id, catId),
+            eq(gradeCategories.courseId, input.courseId),
+            input.parentCategoryId === null
+              ? isNull(gradeCategories.parentCategoryId)
+              : eq(gradeCategories.parentCategoryId, input.parentCategoryId)
+          )
+        )
+    }
+  })
+}
+
+export async function createGradeItem(input: {
+  courseId: number
+  gradeCategoryId: number
+  name: string
+  maxScore: number
+}): Promise<number> {
+  return runDb(async (db) => {
+    const siblings = await db
+      .select({ order: gradeItems.order })
+      .from(gradeItems)
+      .where(eq(gradeItems.gradeCategoryId, input.gradeCategoryId))
+      .orderBy(desc(gradeItems.order))
+      .limit(1)
+    const nextOrder = (siblings[0]?.order ?? -1) + 1
+    const inserted = await db
+      .insert(gradeItems)
+      .values({
+        courseId: input.courseId,
+        gradeCategoryId: input.gradeCategoryId,
+        name: input.name.trim(),
+        maxScore: input.maxScore,
+        order: nextOrder,
+      })
+      .returning({ id: gradeItems.id })
+    const id = inserted[0]?.id
+    if (id === undefined) throw new Error("no se pudo crear el ítem")
+    return id
+  })
+}
+
+export async function updateGradeItem(
+  id: number,
+  input: { name: string; maxScore: number }
+): Promise<void> {
+  await runDb(async (db) => {
+    await db
+      .update(gradeItems)
+      .set({ name: input.name.trim(), maxScore: input.maxScore })
+      .where(eq(gradeItems.id, id))
+  })
+}
+
+export async function deleteGradeItem(id: number): Promise<void> {
+  await runDb(async (db) => {
+    await db.delete(grades).where(eq(grades.gradeItemId, id))
+    await db.delete(gradeItems).where(eq(gradeItems.id, id))
+  })
+}
+
+export async function reorderGradeItems(input: {
+  gradeCategoryId: number
+  orderedIds: number[]
+}): Promise<void> {
+  await runDb(async (db) => {
+    for (let index = 0; index < input.orderedIds.length; index += 1) {
+      const itemId = input.orderedIds[index]
+      if (itemId === undefined) continue
+      await db
+        .update(gradeItems)
+        .set({ order: index })
+        .where(
+          and(eq(gradeItems.id, itemId), eq(gradeItems.gradeCategoryId, input.gradeCategoryId))
+        )
+    }
   })
 }

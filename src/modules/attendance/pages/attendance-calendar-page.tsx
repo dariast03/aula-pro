@@ -300,148 +300,146 @@ export function AttendanceCalendarPage() {
     ready && courseId !== null && courses.length > 0 && roster.length > 0 && month !== null
 
   return (
+    <div className="flex flex-1 flex-col gap-6 p-6">
+      <div>
+        <h1 className="text-2xl font-bold">Calendario de asistencia</h1>
+        <p className="text-muted-foreground">
+          Planilla mensual: escribe la inicial del estado en el día correspondiente.
+        </p>
+      </div>
 
-      <div className="flex flex-1 flex-col gap-6 p-6">
-        <div>
-          <h1 className="text-2xl font-bold">Calendario de asistencia</h1>
-          <p className="text-muted-foreground">
-            Planilla mensual: escribe la inicial del estado en el día correspondiente.
-          </p>
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CourseSelect
+            courses={courses}
+            value={courseId}
+            onValueChange={setCourseId}
+            className="w-fit"
+          />
+
+          <div className="flex items-center gap-2">
+            {dirty ? (
+              <span className="text-xs text-muted-foreground">Cambios sin guardar</span>
+            ) : null}
+            <ExportPopover
+              monthsInPeriod={exportMonths}
+              exporting={exportMutation.isPending}
+              disabled={courseId === null}
+              onExport={handleExport}
+            />
+            <Button onClick={() => void handleSave()} disabled={!dirty || saveMutation.isPending}>
+              Guardar
+            </Button>
+          </div>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <DateRangePicker
+              value={range}
+              onChange={setRange}
+              disabled={periodDayMatcher}
+              className="w-72"
+            />
+
+            <MonthSelect
+              options={monthOptions}
+              value={month}
+              onValueChange={setMonth}
+              className="w-44"
+            />
+          </div>
+
+          <StatusLegend statuses={statuses} />
+        </div>
+      </div>
+
+      {!ready ? (
+        <GridSkeleton />
+      ) : courses.length === 0 ? (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <FolderIcon />
+            </EmptyMedia>
+            <EmptyTitle>Sin cursos en este período</EmptyTitle>
+            <EmptyDescription>
+              Crea un curso y matricula estudiantes para registrar asistencia.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : statuses.length === 0 ? (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Settings2Icon />
+            </EmptyMedia>
+            <EmptyTitle>Sin estados de asistencia</EmptyTitle>
+            <EmptyDescription>
+              Configura al menos un estado en Asistencia → Ajustes para empezar a marcar.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : courseId === null ? (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <UsersIcon />
+            </EmptyMedia>
+            <EmptyTitle>Selecciona un curso</EmptyTitle>
+            <EmptyDescription>
+              Elige de qué curso quieres ver la planilla de asistencia del mes.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
             <CourseSelect
               courses={courses}
               value={courseId}
               onValueChange={setCourseId}
-              className="w-fit"
+              className="w-64"
             />
+          </EmptyContent>
+        </Empty>
+      ) : roster.length === 0 ? (
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <UsersIcon />
+            </EmptyMedia>
+            <EmptyTitle>Sin estudiantes matriculados</EmptyTitle>
+            <EmptyDescription>
+              Matricula estudiantes en este curso para ver la planilla de asistencia.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : showSheet ? (
+        <CalendarSheet
+          days={days}
+          weeks={weeks}
+          roster={roster}
+          statuses={statuses}
+          records={records}
+          edits={edits}
+          disabledBefore={range?.from ?? null}
+          disabledAfter={range?.to ?? null}
+          resetKey={stateKey}
+          onEditCell={handleEditCell}
+        />
+      ) : (
+        <GridSkeleton />
+      )}
 
-            <div className="flex items-center gap-2">
-              {dirty ? (
-                <span className="text-xs text-muted-foreground">Cambios sin guardar</span>
-              ) : null}
-              <ExportPopover
-                monthsInPeriod={exportMonths}
-                exporting={exportMutation.isPending}
-                disabled={courseId === null}
-                onExport={handleExport}
-              />
-              <Button onClick={() => void handleSave()} disabled={!dirty || saveMutation.isPending}>
-                Guardar
-              </Button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <DateRangePicker
-                value={range}
-                onChange={setRange}
-                disabled={periodDayMatcher}
-                className="w-72"
-              />
-
-              <MonthSelect
-                options={monthOptions}
-                value={month}
-                onValueChange={setMonth}
-                className="w-44"
-              />
-            </div>
-
-            <StatusLegend statuses={statuses} />
-          </div>
-        </div>
-
-        {!ready ? (
-          <GridSkeleton />
-        ) : courses.length === 0 ? (
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <FolderIcon />
-              </EmptyMedia>
-              <EmptyTitle>Sin cursos en este período</EmptyTitle>
-              <EmptyDescription>
-                Crea un curso y matricula estudiantes para registrar asistencia.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        ) : statuses.length === 0 ? (
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Settings2Icon />
-              </EmptyMedia>
-              <EmptyTitle>Sin estados de asistencia</EmptyTitle>
-              <EmptyDescription>
-                Configura al menos un estado en Asistencia → Ajustes para empezar a marcar.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        ) : courseId === null ? (
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <UsersIcon />
-              </EmptyMedia>
-              <EmptyTitle>Selecciona un curso</EmptyTitle>
-              <EmptyDescription>
-                Elige de qué curso quieres ver la planilla de asistencia del mes.
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <CourseSelect
-                courses={courses}
-                value={courseId}
-                onValueChange={setCourseId}
-                className="w-64"
-              />
-            </EmptyContent>
-          </Empty>
-        ) : roster.length === 0 ? (
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <UsersIcon />
-              </EmptyMedia>
-              <EmptyTitle>Sin estudiantes matriculados</EmptyTitle>
-              <EmptyDescription>
-                Matricula estudiantes en este curso para ver la planilla de asistencia.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        ) : showSheet ? (
-          <CalendarSheet
-            days={days}
-            weeks={weeks}
-            roster={roster}
-            statuses={statuses}
-            records={records}
-            edits={edits}
-            disabledBefore={range?.from ?? null}
-            disabledAfter={range?.to ?? null}
-            resetKey={stateKey}
-            onEditCell={handleEditCell}
-          />
-        ) : (
-          <GridSkeleton />
-        )}
-
-        {exportResult ? (
-          <ExportResultDialog
-            open
-            onOpenChange={(open) => {
-              if (!open) setExportResult(null)
-            }}
-            fileName={exportResult.fileName}
-            filePath={exportResult.filePath}
-            bytes={exportResult.bytes}
-          />
-        ) : null}
-      </div>
-
+      {exportResult ? (
+        <ExportResultDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setExportResult(null)
+          }}
+          fileName={exportResult.fileName}
+          filePath={exportResult.filePath}
+          bytes={exportResult.bytes}
+        />
+      ) : null}
+    </div>
   )
 }

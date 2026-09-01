@@ -3,13 +3,6 @@ import { GraduationCapIcon } from "lucide-react"
 import * as React from "react"
 
 import {
-  NavMain,
-  NavUser,
-  SidebarSupportCard,
-  sidebarItems,
-  navSecondaryItems,
-} from "@/modules/shared/layouts"
-import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -21,6 +14,13 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { useWorkspaceContext } from "@/modules/shared"
+import {
+  NavMain,
+  NavUser,
+  SidebarSupportCard,
+  sidebarItems,
+  navSecondaryItems,
+} from "@/modules/shared/layouts"
 
 const APP_NAME = "Aula Pro"
 
