@@ -11,7 +11,7 @@ import { useCourseDialog } from "../hooks/use-course-dialog"
 import { useDeleteCourse } from "../hooks/use-delete-course"
 
 export function CourseSettingsPage() {
-  const { courseId } = useParams({ from: "/courses/$courseId" })
+  const { courseId } = useParams({ from: "/_admin/courses/$courseId" })
   const id = Number(courseId)
   const courseQuery = useCourse(id)
   const deleteMutation = useDeleteCourse()

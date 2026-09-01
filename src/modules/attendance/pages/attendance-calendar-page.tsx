@@ -23,8 +23,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useSessionStore } from "@/lib/stores/session"
 import { useAttendanceStatuses } from "@/modules/courses/hooks/use-attendance-statuses"
 import { useCourses } from "@/modules/courses/hooks/use-courses"
-import { AppShell, useWorkspaceContext } from "@/modules/shared"
-import { Route } from "@/routes/attendance/calendar"
+import { useWorkspaceContext } from "@/modules/shared"
+import { Route } from "@/routes/_admin/attendance/calendar"
 
 import { CalendarSheet } from "../components/calendar-sheet"
 import { DateRangePicker } from "../components/date-range-picker"
@@ -300,7 +300,7 @@ export function AttendanceCalendarPage() {
     ready && courseId !== null && courses.length > 0 && roster.length > 0 && month !== null
 
   return (
-    <AppShell>
+
       <div className="flex flex-1 flex-col gap-6 p-6">
         <div>
           <h1 className="text-2xl font-bold">Calendario de asistencia</h1>
@@ -442,6 +442,6 @@ export function AttendanceCalendarPage() {
           />
         ) : null}
       </div>
-    </AppShell>
+
   )
 }

@@ -3,8 +3,6 @@ import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { AppShell } from "@/modules/shared"
-
 import { AttendanceStatusDialog } from "../components/attendance-statuses/attendance-status-dialog"
 import { AttendanceStatusSortableList } from "../components/attendance-statuses/attendance-status-sortable-list"
 
@@ -33,7 +31,7 @@ export function AttendanceSettingsPage() {
   }
 
   return (
-    <AppShell>
+
       <div className="flex flex-1 flex-col gap-6 p-6">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -70,6 +68,6 @@ export function AttendanceSettingsPage() {
           editingStatus={editingStatus}
         />
       </div>
-    </AppShell>
+
   )
 }

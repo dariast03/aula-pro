@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/empty"
 
 export function CourseReportsPage() {
-  const { courseId } = useParams({ from: "/courses/$courseId" })
+  const { courseId } = useParams({ from: "/_admin/courses/$courseId" })
   void courseId
 
   return (

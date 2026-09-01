@@ -33,7 +33,7 @@ import { useSaveAttendance } from "../hooks/use-save-attendance"
 import type { SaveAttendanceEntry } from "../lib/types"
 
 export function CourseAttendancePage() {
-  const { courseId } = useParams({ from: "/courses/$courseId" })
+  const { courseId } = useParams({ from: "/_admin/courses/$courseId" })
   const courseIdNumber = Number(courseId)
 
   const workspace = useWorkspaceContext()

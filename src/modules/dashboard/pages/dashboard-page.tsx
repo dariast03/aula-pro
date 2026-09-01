@@ -6,7 +6,7 @@ import { ChartAreaInteractive } from "@/components/chart-area-interactive"
 import { DataTable } from "@/components/data-table"
 import { SectionCards } from "@/components/section-cards"
 import { formatDbError } from "@/lib/db/errors"
-import { AppShell, FullPageStatus, useOnboardingStatus } from "@/modules/shared"
+import { FullPageStatus, useOnboardingStatus } from "@/modules/shared"
 
 export function DashboardPage() {
   const status = useOnboardingStatus()
@@ -32,8 +32,7 @@ export function DashboardPage() {
   }
 
   return (
-    <AppShell>
-      <div className="@container/main flex flex-1 flex-col gap-2">
+    <div className="@container/main flex flex-1 flex-col gap-2">
         <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
           <SectionCards />
           <div className="px-4 lg:px-6">
@@ -44,6 +43,6 @@ export function DashboardPage() {
           </div>
         </div>
       </div>
-    </AppShell>
+
   )
 }

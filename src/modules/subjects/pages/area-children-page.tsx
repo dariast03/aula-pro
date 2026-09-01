@@ -19,7 +19,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
-import { AppShell, FullPageStatus } from "@/modules/shared"
+import { FullPageStatus } from "@/modules/shared"
 
 import { CategoryDialogs } from "../components/categories/dialogs"
 import { CategoriesRowActions } from "../components/categories/row-actions"
@@ -128,14 +128,14 @@ function AreaChildrenContent({ parentId }: { parentId: number }) {
 }
 
 export function AreaChildrenPage() {
-  const { categoryId } = useParams({ from: "/subjects/$categoryId" })
+  const { categoryId } = useParams({ from: "/_admin/subjects/$categoryId" })
   const navigate = useNavigate()
   const parentId = Number(categoryId)
 
   const valid = Number.isInteger(parentId) && parentId > 0
 
   return (
-    <AppShell>
+    <>
       {valid ? (
         <CategoryDialogProvider key={categoryId}>
           <div className="flex flex-1 flex-col gap-6 p-6">
@@ -161,6 +161,6 @@ export function AreaChildrenPage() {
       ) : (
         <FullPageStatus title="Área inválida" busy />
       )}
-    </AppShell>
+    </>
   )
 }

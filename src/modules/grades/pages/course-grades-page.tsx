@@ -20,7 +20,7 @@ import { buildTree } from "../lib/tree"
 import { gradeKey } from "../lib/types"
 
 export function CourseGradesPage() {
-  const { courseId: courseIdParam } = useParams({ from: "/courses/$courseId" })
+  const { courseId: courseIdParam } = useParams({ from: "/_admin/courses/$courseId" })
   const courseId = Number(courseIdParam)
 
   const sheetQuery = useGradeSheet(courseId)

@@ -76,7 +76,7 @@ export function getCourseStudentColumns(): ColumnDef<DataGridFeatures, Enrollmen
 }
 
 export function CourseStudentsPage() {
-  const { courseId } = useParams({ from: "/courses/$courseId/students" })
+  const { courseId } = useParams({ from: "/_admin/courses/$courseId/students" })
   return <CourseStudentsTable courseId={Number(courseId)} />
 }
 

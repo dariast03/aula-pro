@@ -35,7 +35,7 @@ function ActionCard({
 }
 
 export function CourseOverviewPage() {
-  const { courseId } = useParams({ from: "/courses/$courseId" })
+  const { courseId } = useParams({ from: "/_admin/courses/$courseId" })
   const navigate = useNavigate()
   const courseQuery = useCourse(Number(courseId))
   const course = courseQuery.data

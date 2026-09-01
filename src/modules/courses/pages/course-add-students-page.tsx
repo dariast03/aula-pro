@@ -14,7 +14,7 @@ import { useAvailableStudents } from "../hooks/use-available-students"
 import { useDefaultEnrollmentStatus } from "../hooks/use-default-enrollment-status"
 
 export function CourseAddStudentsPage() {
-  const { courseId } = useParams({ from: "/courses/$courseId" })
+  const { courseId } = useParams({ from: "/_admin/courses/$courseId" })
   const navigate = useNavigate()
   const availableQuery = useAvailableStudents(Number(courseId))
   const defaultStatusQuery = useDefaultEnrollmentStatus()

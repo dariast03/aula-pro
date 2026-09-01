@@ -4,8 +4,6 @@ import { toast } from "sonner"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
-import { AppShell } from "@/modules/shared"
-
 import { useCalendarSettings } from "../hooks/use-calendar-settings"
 import { useSaveCalendarSettings } from "../hooks/use-save-calendar-settings"
 
@@ -24,7 +22,7 @@ export function AttendanceSettingsPage() {
   }
 
   return (
-    <AppShell>
+
       <div className="flex flex-1 flex-col gap-6 p-6">
         <div>
           <h1 className="text-2xl font-bold">Asistencia</h1>
@@ -61,6 +59,6 @@ export function AttendanceSettingsPage() {
           </CardContent>
         </Card>
       </div>
-    </AppShell>
+
   )
 }

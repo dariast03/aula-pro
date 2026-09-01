@@ -26,7 +26,6 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { useSessionStore } from "@/lib/stores/session"
-import { AppShell } from "@/modules/shared"
 
 import { CourseDialogs } from "../components/course-dialogs"
 import { CourseDialogProvider, useCourseDialog } from "../hooks/use-course-dialog"
@@ -43,11 +42,14 @@ function CourseCard({ course }: { course: CourseRow }) {
         type="button"
         aria-label={`Abrir ${course.name}`}
         onClick={() =>
-          void navigate({ to: "/courses/$courseId", params: { courseId: String(course.id) } })
+          void navigate({
+            to: "/courses/$courseId",
+            params: { courseId: String(course.id) },
+          })
         }
         className="h-full w-full rounded-xl p-4 text-left"
       >
-        <span className="line-clamp-2 block pr-6 font-semibold">{course.name}</span>
+        <span className="line-clamp-2 pr-6 font-semibold">{course.name}</span>
 
         <span className="mt-0.5 block truncate text-xs font-medium text-primary/90">
           {course.periodName}
@@ -183,26 +185,24 @@ export function CoursesIndexPage() {
   const activePeriodId = useSessionStore((state) => state.activePeriodId)
 
   return (
-    <AppShell>
-      <CourseDialogProvider key={activePeriodId ?? "no-period"}>
-        <div className="flex flex-1 flex-col gap-6 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <GraduationCapIcon className="size-8 text-primary" />
-              <div>
-                <h1 className="text-2xl font-bold">Cursos</h1>
-                <p className="text-muted-foreground">Tus espacios de trabajo por período</p>
-              </div>
+    <CourseDialogProvider key={activePeriodId ?? "no-period"}>
+      <div className="flex flex-1 flex-col gap-6 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <GraduationCapIcon className="size-8 text-primary" />
+            <div>
+              <h1 className="text-2xl font-bold">Cursos</h1>
+              <p className="text-muted-foreground">Tus espacios de trabajo por período</p>
             </div>
-            <NewCourseButton />
           </div>
-
-          <CoursesIndexInner />
-          <CourseDialogs
-            defaultPeriodId={typeof activePeriodId === "number" ? activePeriodId : null}
-          />
+          <NewCourseButton />
         </div>
-      </CourseDialogProvider>
-    </AppShell>
+
+        <CoursesIndexInner />
+        <CourseDialogs
+          defaultPeriodId={typeof activePeriodId === "number" ? activePeriodId : null}
+        />
+      </div>
+    </CourseDialogProvider>
   )
 }

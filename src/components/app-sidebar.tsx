@@ -1,22 +1,14 @@
 import { Link } from "@tanstack/react-router"
-import {
-  ChevronRightIcon,
-  ClipboardCheckIcon,
-  DatabaseZapIcon,
-  FileSpreadsheetIcon,
-  FolderIcon,
-  GraduationCapIcon,
-  LayersIcon,
-  LayoutDashboardIcon,
-  Settings2Icon,
-  UsersIcon,
-} from "lucide-react"
+import { GraduationCapIcon } from "lucide-react"
 import * as React from "react"
 
-import { NavMain, type NavMainItem } from "@/components/nav-main"
-import { NavSecondary } from "@/components/nav-secondary"
-import { NavUser } from "@/components/nav-user"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import {
+  NavMain,
+  NavUser,
+  SidebarSupportCard,
+  sidebarItems,
+  navSecondaryItems,
+} from "@/modules/shared/layouts"
 import {
   Sidebar,
   SidebarContent,
@@ -27,9 +19,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
 import { useWorkspaceContext } from "@/modules/shared"
 
@@ -37,47 +26,6 @@ const APP_NAME = "Aula Pro"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const workspace = useWorkspaceContext()
-
-  const navGroups: { label?: string; items: NavMainItem[] }[] = [
-    {
-      items: [{ title: "Panel", url: "/", icon: <LayoutDashboardIcon /> }],
-    },
-    {
-      label: "General",
-      items: [
-        { title: "Áreas", url: "/subjects", icon: <LayersIcon /> },
-        { title: "Estudiantes", url: "/students", icon: <UsersIcon /> },
-      ],
-    },
-    {
-      label: "Aula",
-      items: [
-        { title: "Cursos", url: "/courses", icon: <FolderIcon /> },
-        { title: "Calificaciones", url: "/grades", icon: <GraduationCapIcon /> },
-        {
-          title: "Asistencia",
-          icon: <ClipboardCheckIcon />,
-          children: [
-            { title: "Calendario", url: "/attendance/calendar" },
-            { title: "Ajustes", url: "/attendance/settings" },
-          ],
-        },
-      ],
-    },
-  ]
-
-  const navSecondary = [
-    {
-      title: "Base de datos",
-      url: "/db",
-      icon: <DatabaseZapIcon />,
-    },
-    {
-      title: "Hucre",
-      url: "/hucre",
-      icon: <FileSpreadsheetIcon />,
-    },
-  ]
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
@@ -96,46 +44,27 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        {navGroups.map((group) => (
-          <NavMain key={group.label ?? "main"} label={group.label} items={group.items} />
-        ))}
-        <SidebarGroup>
+        <NavMain items={sidebarItems} />
+        <SidebarGroup className="mt-auto">
           <SidebarGroupContent>
             <SidebarMenu>
-              <Collapsible defaultOpen className="group/collapsible">
-                <SidebarMenuItem>
-                  <CollapsibleTrigger
-                    render={
-                      <SidebarMenuButton tooltip="Ajustes">
-                        <Settings2Icon />
-                        <span>Ajustes</span>
-                        <ChevronRightIcon className="ml-auto size-3.5 transition-transform group-data-[state=open]/collapsible:rotate-90" />
-                      </SidebarMenuButton>
-                    }
-                  />
-                  <CollapsibleContent>
-                    <SidebarMenuSub>
-                      <SidebarMenuSubItem>
-                        <SidebarMenuSubButton render={<Link to="/settings" />}>
-                          <span>General</span>
-                        </SidebarMenuSubButton>
-                      </SidebarMenuSubItem>
-                      <SidebarMenuSubItem>
-                        <SidebarMenuSubButton render={<Link to="/settings/attendance" />}>
-                          <ClipboardCheckIcon />
-                          <span>Asistencia</span>
-                        </SidebarMenuSubButton>
-                      </SidebarMenuSubItem>
-                    </SidebarMenuSub>
-                  </CollapsibleContent>
-                </SidebarMenuItem>
-              </Collapsible>
+              {navSecondaryItems.map((item) => {
+                const Icon = item.icon
+                return (
+                  <SidebarMenuItem key={item.id}>
+                    <SidebarMenuButton tooltip={item.title} render={<Link to={item.url} />}>
+                      {Icon && <Icon />}
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <NavSecondary items={navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
+        <SidebarSupportCard />
         <NavUser
           user={{
             name: workspace.data?.userName ?? "Docente",

@@ -24,8 +24,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { AppShell } from "@/modules/shared"
-
 interface Estudiante {
   id: number
   nombre: string
@@ -265,7 +263,7 @@ export function GradesPage() {
   }, [])
 
   return (
-    <AppShell>
+
       <div className="flex flex-1 flex-col gap-6 p-6">
         <div className="flex items-center gap-3">
           <GraduationCap className="size-8 text-primary" />
@@ -395,6 +393,6 @@ export function GradesPage() {
           </Card>
         )}
       </div>
-    </AppShell>
+
   )
 }

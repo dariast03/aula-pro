@@ -1,14 +1,12 @@
 import { UsersIcon } from "lucide-react"
 
-import { AppShell } from "@/modules/shared"
-
 import { StudentDialogs } from "../components/students/dialogs"
 import { StudentsTable } from "../components/students/table"
 import { StudentDialogProvider } from "../hooks/use-student-dialog"
 
 export function StudentsPage() {
   return (
-    <AppShell>
+
       <StudentDialogProvider>
         <div className="flex flex-1 flex-col gap-6 p-6">
           <div className="flex items-center gap-3">
@@ -25,6 +23,6 @@ export function StudentsPage() {
           <StudentDialogs />
         </div>
       </StudentDialogProvider>
-    </AppShell>
+
   )
 }

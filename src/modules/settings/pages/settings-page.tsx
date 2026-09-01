@@ -26,7 +26,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { resetLocalDatabase } from "@/lib/db"
 import { formatDbError } from "@/lib/db/errors"
 import { useSessionStore } from "@/lib/stores/session"
-import { AppShell, useAppUpdates } from "@/modules/shared"
+import { useAppUpdates } from "@/modules/shared"
 
 interface DbFileInfo {
   path: string
@@ -128,7 +128,7 @@ function StorageCard() {
 
 export function SettingsPage() {
   return (
-    <AppShell>
+
       <div className="flex flex-1 flex-col gap-6 p-6">
         <div className="flex items-center gap-3">
           <Settings2Icon className="size-8 text-primary" />
@@ -143,7 +143,7 @@ export function SettingsPage() {
           <StorageCard />
         </div>
       </div>
-    </AppShell>
+
   )
 }
 
