@@ -1,5 +1,6 @@
 import {
   BarChart3Icon,
+  Building2Icon,
   ClipboardCheckIcon,
   DatabaseZapIcon,
   FileSpreadsheetIcon,
@@ -148,6 +149,12 @@ export const sidebarItems: NavGroup[] = [
             id: "ajustes-general",
             title: "General",
             url: "/settings",
+          },
+          {
+            id: "ajustes-institucion",
+            title: "Institución",
+            url: "/settings/institution",
+            icon: Building2Icon,
           },
           {
             id: "ajustes-asistencia",
