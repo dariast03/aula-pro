@@ -9,6 +9,9 @@ import {
   DEFAULT_ENROLLMENT_STATUS_NAMES,
   enrollmentStatuses,
   enrollments,
+  gradeCategories,
+  gradeItems,
+  grades,
   membershipRoleValues,
   memberships,
   periods,
@@ -73,6 +76,113 @@ function uniqueRudes(faker: Awaited<ReturnType<typeof createFaker>>, count: numb
     set.add(`RUDE${faker.string.numeric({ length: 6, allowLeadingZeros: false })}`)
   }
   return [...set]
+}
+
+type GradeAggregationMethod = "AVERAGE" | "SUM"
+
+interface GradeCategorySpec {
+  key: string
+  parent: string | null
+  name: string
+  maxScore: number
+  method: GradeAggregationMethod
+  order: number
+}
+
+interface GradeItemSpec {
+  key: string
+  cat: string
+  name: string
+  maxScore: number
+  order: number
+}
+
+/** Árbol de calificaciones (curso demo "Contabilidad Básica — Medio I A"). */
+const GRADE_CATEGORY_SPECS: GradeCategorySpec[] = [
+  { key: "gc1", parent: null, name: "Heteroevaluación", maxScore: 90, method: "SUM", order: 1 },
+  { key: "gc2", parent: null, name: "Autoevaluación", maxScore: 10, method: "SUM", order: 2 },
+  { key: "gc3", parent: "gc1", name: "SER", maxScore: 10, method: "AVERAGE", order: 1 },
+  { key: "gc4", parent: "gc1", name: "SABER", maxScore: 30, method: "AVERAGE", order: 2 },
+  { key: "gc5", parent: "gc1", name: "HACER", maxScore: 40, method: "SUM", order: 3 },
+  { key: "gc6", parent: "gc5", name: "Proceso", maxScore: 20, method: "AVERAGE", order: 1 },
+  { key: "gc7", parent: "gc5", name: "Producto", maxScore: 20, method: "AVERAGE", order: 2 },
+  { key: "gc8", parent: "gc1", name: "Decidir", maxScore: 10, method: "AVERAGE", order: 4 },
+  { key: "gc9", parent: "gc2", name: "Ser", maxScore: 5, method: "AVERAGE", order: 1 },
+  { key: "gc10", parent: "gc2", name: "Decidir", maxScore: 5, method: "AVERAGE", order: 2 },
+]
+
+/** Indicadores (solo en categorías hoja). */
+const GRADE_ITEM_SPECS: GradeItemSpec[] = [
+  { key: "gi1", cat: "gc3", name: "Tolerancia", maxScore: 10, order: 1 },
+  { key: "gi2", cat: "gc3", name: "Responsabilidad", maxScore: 10, order: 2 },
+  { key: "gi3", cat: "gc4", name: "Sabe a quiénes se dirige", maxScore: 30, order: 1 },
+  { key: "gi4", cat: "gc4", name: "Sabe porqué quiere hacerlo", maxScore: 30, order: 2 },
+  {
+    key: "gi5",
+    cat: "gc4",
+    name: "Sabe para quién está dirigido el proyecto",
+    maxScore: 30,
+    order: 3,
+  },
+  {
+    key: "gi6",
+    cat: "gc4",
+    name: "Sabe el tiempo de duración del proyecto",
+    maxScore: 30,
+    order: 4,
+  },
+  { key: "gi7", cat: "gc6", name: "Análisis de riesgos", maxScore: 20, order: 1 },
+  {
+    key: "gi8",
+    cat: "gc6",
+    name: "Identifica las necesidades del proyecto",
+    maxScore: 20,
+    order: 2,
+  },
+  { key: "gi9", cat: "gc6", name: "Realiza objetivos claros", maxScore: 20, order: 3 },
+  {
+    key: "gi10",
+    cat: "gc6",
+    name: "Realiza cálculos de costo del proyecto",
+    maxScore: 20,
+    order: 4,
+  },
+  { key: "gi11", cat: "gc7", name: "Presenta las actividades", maxScore: 20, order: 1 },
+  { key: "gi12", cat: "gc7", name: "Presenta los objetivos redactados", maxScore: 20, order: 2 },
+  { key: "gi13", cat: "gc7", name: "Presenta cuaderno de apuntes", maxScore: 20, order: 3 },
+  {
+    key: "gi14",
+    cat: "gc7",
+    name: "Presenta el tiempo que durará el proyecto",
+    maxScore: 20,
+    order: 4,
+  },
+  { key: "gi15", cat: "gc8", name: "Busca información adicional", maxScore: 10, order: 1 },
+  { key: "gi16", cat: "gc8", name: "Tiene clara la idea del proyecto", maxScore: 10, order: 2 },
+  { key: "gi17", cat: "gc9", name: "Ser (autoevaluación)", maxScore: 5, order: 1 },
+  { key: "gi18", cat: "gc10", name: "Decidir (autoevaluación)", maxScore: 5, order: 1 },
+]
+
+/** Notas demo (fila BENITEZ TEJERINA ALEJANDRA LIMBANIA en la foto). */
+const GRADE_SCORE_BY_ITEM: Record<string, number> = {
+  gi1: 9,
+  gi2: 9,
+  gi3: 16,
+  gi4: 16,
+  gi5: 14,
+  gi6: 16,
+  gi7: 15,
+  gi8: 15,
+  gi9: 15,
+  gi10: 15,
+  gi11: 15,
+  gi12: 16,
+  gi13: 17,
+  gi14: 18,
+  gi15: 8,
+  gi16: 8,
+  gi17: 4,
+  gi18: 4,
 }
 
 export async function seedDemoData(): Promise<DemoSeedResult> {
@@ -237,6 +347,92 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
           .insert(enrollments)
           .values({ courseId, studentId, enrollmentStatusId: activoId })
           .onConflictDoNothing({ target: [enrollments.studentId, enrollments.courseId] })
+      }
+    }
+
+    // --- Estructura de calificaciones demo (primer curso generado) ---
+    const firstCourseId = courseIds[0]
+    if (firstCourseId !== undefined) {
+      const catIdByKey = new Map<string, number>()
+      for (const spec of GRADE_CATEGORY_SPECS) {
+        const parentId = spec.parent === null ? null : (catIdByKey.get(spec.parent) ?? null)
+        const rows = await db
+          .insert(gradeCategories)
+          .values({
+            courseId: firstCourseId,
+            parentCategoryId: parentId,
+            name: spec.name,
+            maxScore: spec.maxScore,
+            aggregationMethod: spec.method,
+            order: spec.order,
+          })
+          .returning({ id: gradeCategories.id })
+        const id = rows[0]?.id
+        if (id === undefined) throw new Error(`no se pudo crear la categoría ${spec.key}`)
+        catIdByKey.set(spec.key, id)
+      }
+
+      const itemIdByKey = new Map<string, number>()
+      for (const spec of GRADE_ITEM_SPECS) {
+        const categoryId = catIdByKey.get(spec.cat)
+        if (categoryId === undefined) continue
+        const rows = await db
+          .insert(gradeItems)
+          .values({
+            courseId: firstCourseId,
+            gradeCategoryId: categoryId,
+            name: spec.name,
+            maxScore: spec.maxScore,
+            order: spec.order,
+          })
+          .returning({ id: gradeItems.id })
+        const id = rows[0]?.id
+        if (id !== undefined) itemIdByKey.set(spec.key, id)
+      }
+
+      // Estudiante demo con los datos reales de la foto.
+      const benitezRows = await db
+        .insert(students)
+        .values({
+          tenantId,
+          firstName: "ALEJANDRA LIMBANIA",
+          lastName: "BENITEZ",
+          motherLastName: "TEJERINA",
+          documentNumber: uniqueDocNumbers(faker, 1)[0],
+          rude: uniqueRudes(faker, 1)[0],
+          sex: "F",
+        })
+        .returning({ id: students.id })
+      const benitezId = benitezRows[0]?.id
+
+      // Matriculados del primer curso (incluye a BENITEZ).
+      const enrollmentIds: number[] = []
+      if (benitezId !== undefined) {
+        const rows = await db
+          .insert(enrollments)
+          .values({ courseId: firstCourseId, studentId: benitezId, enrollmentStatusId: activoId })
+          .onConflictDoNothing({ target: [enrollments.studentId, enrollments.courseId] })
+          .returning({ id: enrollments.id })
+        if (rows[0]?.id !== undefined) enrollmentIds.push(rows[0].id)
+      }
+      const existingEnrollments = await db
+        .select({ id: enrollments.id })
+        .from(enrollments)
+        .where(eq(enrollments.courseId, firstCourseId))
+      for (const row of existingEnrollments) {
+        if (!enrollmentIds.includes(row.id)) enrollmentIds.push(row.id)
+      }
+
+      // Notas demo: las mismas 18 calificaciones para toda la planilla.
+      for (const enrollmentId of enrollmentIds) {
+        for (const [itemKey, score] of Object.entries(GRADE_SCORE_BY_ITEM)) {
+          const gradeItemId = itemIdByKey.get(itemKey)
+          if (gradeItemId === undefined) continue
+          await db
+            .insert(grades)
+            .values({ enrollmentId, gradeItemId, score })
+            .onConflictDoNothing({ target: [grades.enrollmentId, grades.gradeItemId] })
+        }
       }
     }
 

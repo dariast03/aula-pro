@@ -1,1 +1,1 @@
-export { GradesPage } from "./pages"
+export { CourseGradesPage } from "./pages/course-grades-page"

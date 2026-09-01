@@ -3,6 +3,7 @@ import {
   type AnySQLiteColumn,
   index,
   integer,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -267,6 +268,78 @@ export const attendanceRecords = sqliteTable(
 
 export type AttendanceRecord = typeof attendanceRecords.$inferSelect
 export type NewAttendanceRecord = typeof attendanceRecords.$inferInsert
+
+export const gradeCategories = sqliteTable(
+  "grade_category",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    courseId: integer("course_id")
+      .notNull()
+      .references(() => courses.id),
+    parentCategoryId: integer("parent_category_id").references(
+      (): AnySQLiteColumn => gradeCategories.id
+    ),
+    name: text("name").notNull(),
+    maxScore: integer("max_score").notNull(),
+    aggregationMethod: text("aggregation_method").$type<"AVERAGE" | "SUM">().notNull(),
+    order: integer("order").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("grade_categories_course_idx").on(t.courseId),
+    index("grade_categories_parent_idx").on(t.parentCategoryId),
+  ]
+)
+
+export type GradeCategory = typeof gradeCategories.$inferSelect
+export type NewGradeCategory = typeof gradeCategories.$inferInsert
+
+export const gradeItems = sqliteTable(
+  "grade_item",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    courseId: integer("course_id")
+      .notNull()
+      .references(() => courses.id),
+    gradeCategoryId: integer("grade_category_id")
+      .notNull()
+      .references(() => gradeCategories.id),
+    name: text("name").notNull(),
+    maxScore: integer("max_score").notNull(),
+    order: integer("order").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("grade_items_course_idx").on(t.courseId),
+    index("grade_items_category_idx").on(t.gradeCategoryId),
+  ]
+)
+
+export type GradeItem = typeof gradeItems.$inferSelect
+export type NewGradeItem = typeof gradeItems.$inferInsert
+
+export const grades = sqliteTable(
+  "grade",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    enrollmentId: integer("enrollment_id")
+      .notNull()
+      .references(() => enrollments.id),
+    gradeItemId: integer("grade_item_id")
+      .notNull()
+      .references(() => gradeItems.id),
+    score: real("score").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("grades_enrollment_item_uq").on(t.enrollmentId, t.gradeItemId),
+    index("grades_enrollment_idx").on(t.enrollmentId),
+    index("grades_item_idx").on(t.gradeItemId),
+  ]
+)
+
+export type Grade = typeof grades.$inferSelect
+export type NewGrade = typeof grades.$inferInsert
 
 export const appSettings = sqliteTable("app_settings", {
   key: text("key").primaryKey(),
