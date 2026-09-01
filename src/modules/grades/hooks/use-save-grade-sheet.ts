@@ -4,7 +4,7 @@ import { saveGradeSheet } from "../lib/api"
 import { gradeKeys } from "../lib/query-keys"
 
 interface SaveGradeSheetInput {
-  courseId: number
+  moduleId: number
   upserts: Array<{ enrollmentId: number; gradeItemId: number; score: number }>
   deletes: Array<{ enrollmentId: number; gradeItemId: number }>
 }
@@ -16,7 +16,7 @@ export function useSaveGradeSheet() {
       saveGradeSheet({ upserts: input.upserts, deletes: input.deletes }),
     onSuccess: (_data, variables) => {
       void queryClient.invalidateQueries({
-        queryKey: gradeKeys.sheet(variables.courseId),
+        queryKey: gradeKeys.sheet(variables.moduleId),
       })
     },
   })

@@ -14,6 +14,7 @@ import {
   grades,
   membershipRoleValues,
   memberships,
+  modules,
   periods,
   students,
   tenantProfiles,
@@ -111,8 +112,8 @@ const GRADE_CATEGORY_SPECS: GradeCategorySpec[] = [
   { key: "gc10", parent: "gc2", name: "Decidir", maxScore: 5, method: "AVERAGE", order: 2 },
 ]
 
-/** Indicadores (solo en categorías hoja). */
-const GRADE_ITEM_SPECS: GradeItemSpec[] = [
+/** Indicadores fijos (SER, SABER, Decidir y autoevaluación), iguales en cada módulo. */
+const BASE_ITEM_SPECS: GradeItemSpec[] = [
   { key: "gi1", cat: "gc3", name: "Tolerancia", maxScore: 10, order: 1 },
   { key: "gi2", cat: "gc3", name: "Responsabilidad", maxScore: 10, order: 2 },
   { key: "gi3", cat: "gc4", name: "Sabe a quiénes se dirige", maxScore: 30, order: 1 },
@@ -131,37 +132,86 @@ const GRADE_ITEM_SPECS: GradeItemSpec[] = [
     maxScore: 30,
     order: 4,
   },
-  { key: "gi7", cat: "gc6", name: "Análisis de riesgos", maxScore: 20, order: 1 },
-  {
-    key: "gi8",
-    cat: "gc6",
-    name: "Identifica las necesidades del proyecto",
-    maxScore: 20,
-    order: 2,
-  },
-  { key: "gi9", cat: "gc6", name: "Realiza objetivos claros", maxScore: 20, order: 3 },
-  {
-    key: "gi10",
-    cat: "gc6",
-    name: "Realiza cálculos de costo del proyecto",
-    maxScore: 20,
-    order: 4,
-  },
-  { key: "gi11", cat: "gc7", name: "Presenta las actividades", maxScore: 20, order: 1 },
-  { key: "gi12", cat: "gc7", name: "Presenta los objetivos redactados", maxScore: 20, order: 2 },
-  { key: "gi13", cat: "gc7", name: "Presenta cuaderno de apuntes", maxScore: 20, order: 3 },
-  {
-    key: "gi14",
-    cat: "gc7",
-    name: "Presenta el tiempo que durará el proyecto",
-    maxScore: 20,
-    order: 4,
-  },
   { key: "gi15", cat: "gc8", name: "Busca información adicional", maxScore: 10, order: 1 },
   { key: "gi16", cat: "gc8", name: "Tiene clara la idea del proyecto", maxScore: 10, order: 2 },
   { key: "gi17", cat: "gc9", name: "Ser (autoevaluación)", maxScore: 5, order: 1 },
   { key: "gi18", cat: "gc10", name: "Decidir (autoevaluación)", maxScore: 5, order: 1 },
 ]
+
+/** Actividades de HACER (Proceso/Producto) que varían por módulo. */
+const HACER_ACTIVITIES: Array<{ proceso: string[]; producto: string[] }> = [
+  {
+    proceso: [
+      "Análisis de riesgos",
+      "Identifica las necesidades del proyecto",
+      "Realiza objetivos claros",
+      "Realiza cálculos de costo del proyecto",
+    ],
+    producto: [
+      "Presenta las actividades",
+      "Presenta los objetivos redactados",
+      "Presenta cuaderno de apuntes",
+      "Presenta el tiempo que durará el proyecto",
+    ],
+  },
+  {
+    proceso: ["Toma de medidas", "Traza el patrón base", "Verifica proporciones", "Corta la tela"],
+    producto: ["Une las piezas", "Ajusta la costura", "Remata los bordes", "Plancha la prenda"],
+  },
+  {
+    proceso: ["Diseña el modelo", "Elige la tela", "Calcula el consumo", "Prepara el molde"],
+    producto: ["Cose el prototipo", "Prueba el ajuste", "Corrige detalles", "Entrega la prenda"],
+  },
+  {
+    proceso: [
+      "Investiga tendencias",
+      "Selecciona avíos",
+      "Presupuesta materiales",
+      "Organiza el taller",
+    ],
+    producto: [
+      "Confecciona el lote",
+      "Controla la calidad",
+      "Empaca el producto",
+      "Presenta el informe",
+    ],
+  },
+  {
+    proceso: ["Planifica la producción", "Asigna tareas", "Maneja tiempos", "Supervisa el avance"],
+    producto: [
+      "Evalúa el resultado",
+      "Registra el proceso",
+      "Presenta evidencias",
+      "Autoevalúa el trabajo",
+    ],
+  },
+]
+
+/** Indicadores HACER para un módulo: mismas categorías, actividades distintas. */
+function buildHacerSpecs(moduleIndex: number): GradeItemSpec[] {
+  const acts = HACER_ACTIVITIES[moduleIndex] ?? HACER_ACTIVITIES[0]!
+  const isFirst = moduleIndex === 0
+  const specs: GradeItemSpec[] = []
+  acts.proceso.forEach((name, index) => {
+    specs.push({
+      key: isFirst ? `gi${7 + index}` : `m${moduleIndex}p${index + 1}`,
+      cat: "gc6",
+      name,
+      maxScore: 20,
+      order: index + 1,
+    })
+  })
+  acts.producto.forEach((name, index) => {
+    specs.push({
+      key: isFirst ? `gi${11 + index}` : `m${moduleIndex}d${index + 1}`,
+      cat: "gc7",
+      name,
+      maxScore: 20,
+      order: index + 1,
+    })
+  })
+  return specs
+}
 
 /** Notas demo (fila BENITEZ TEJERINA ALEJANDRA LIMBANIA en la foto). */
 const GRADE_SCORE_BY_ITEM: Record<string, number> = {
@@ -350,16 +400,34 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
       }
     }
 
-    // --- Estructura de calificaciones demo (primer curso generado) ---
+    // --- Módulos y estructura de calificaciones demo ---
+    // Cada curso tiene 5 módulos; cada módulo comparte el árbol de categorías
+    // (SER/SABER/HACER/DECIDIR) pero con actividades de HACER propias.
+    const MODULE_NAMES = ["Módulo 1", "Módulo 2", "Módulo 3", "Módulo 4", "Módulo 5"]
     const firstCourseId = courseIds[0]
-    if (firstCourseId !== undefined) {
+
+    const moduleIdsByCourse = new Map<number, number[]>()
+    for (const courseId of courseIds) {
+      const ids: number[] = []
+      for (let index = 0; index < MODULE_NAMES.length; index += 1) {
+        const rows = await db
+          .insert(modules)
+          .values({ courseId, name: MODULE_NAMES[index]!, order: index })
+          .returning({ id: modules.id })
+        const id = rows[0]?.id
+        if (id !== undefined) ids.push(id)
+      }
+      moduleIdsByCourse.set(courseId, ids)
+    }
+
+    async function seedModuleStructure(moduleId: number, moduleIndex: number) {
       const catIdByKey = new Map<string, number>()
       for (const spec of GRADE_CATEGORY_SPECS) {
         const parentId = spec.parent === null ? null : (catIdByKey.get(spec.parent) ?? null)
         const rows = await db
           .insert(gradeCategories)
           .values({
-            courseId: firstCourseId,
+            moduleId,
             parentCategoryId: parentId,
             name: spec.name,
             maxScore: spec.maxScore,
@@ -372,14 +440,15 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
         catIdByKey.set(spec.key, id)
       }
 
+      const specs = [...BASE_ITEM_SPECS, ...buildHacerSpecs(moduleIndex)]
       const itemIdByKey = new Map<string, number>()
-      for (const spec of GRADE_ITEM_SPECS) {
+      for (const spec of specs) {
         const categoryId = catIdByKey.get(spec.cat)
         if (categoryId === undefined) continue
         const rows = await db
           .insert(gradeItems)
           .values({
-            courseId: firstCourseId,
+            moduleId,
             gradeCategoryId: categoryId,
             name: spec.name,
             maxScore: spec.maxScore,
@@ -389,8 +458,24 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
         const id = rows[0]?.id
         if (id !== undefined) itemIdByKey.set(spec.key, id)
       }
+      return itemIdByKey
+    }
 
-      // Estudiante demo con los datos reales de la foto.
+    const firstCourseModuleItemKeys = new Map<string, number>()
+    for (const courseId of courseIds) {
+      const moduleIds = moduleIdsByCourse.get(courseId) ?? []
+      for (let index = 0; index < moduleIds.length; index += 1) {
+        const moduleId = moduleIds[index]
+        if (moduleId === undefined) continue
+        const itemIdByKey = await seedModuleStructure(moduleId, index)
+        if (courseId === firstCourseId && index === 0) {
+          for (const [key, id] of itemIdByKey) firstCourseModuleItemKeys.set(key, id)
+        }
+      }
+    }
+
+    // Estudiante demo con los datos reales de la foto + notas en el primer módulo.
+    if (firstCourseId !== undefined) {
       const benitezRows = await db
         .insert(students)
         .values({
@@ -423,10 +508,10 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
         if (!enrollmentIds.includes(row.id)) enrollmentIds.push(row.id)
       }
 
-      // Notas demo: las mismas 18 calificaciones para toda la planilla.
+      // Notas demo: las mismas 18 calificaciones para toda la planilla del módulo 1.
       for (const enrollmentId of enrollmentIds) {
         for (const [itemKey, score] of Object.entries(GRADE_SCORE_BY_ITEM)) {
-          const gradeItemId = itemIdByKey.get(itemKey)
+          const gradeItemId = firstCourseModuleItemKeys.get(itemKey)
           if (gradeItemId === undefined) continue
           await db
             .insert(grades)

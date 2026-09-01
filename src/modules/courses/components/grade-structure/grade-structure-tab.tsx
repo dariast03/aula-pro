@@ -15,9 +15,9 @@ import type { GradeCategoryRow } from "../../lib/api"
 import { CategoryDialog } from "./category-dialog"
 import { GradeCategoryNode } from "./grade-category-node"
 
-export function GradeStructureTab({ courseId }: { courseId: number }) {
-  const structureQuery = useGradeStructure(courseId)
-  const reorderCats = useReorderGradeCategories(courseId)
+export function GradeStructureTab({ moduleId }: { moduleId: number }) {
+  const structureQuery = useGradeStructure(moduleId)
+  const reorderCats = useReorderGradeCategories(moduleId)
   const [createOpen, setCreateOpen] = useState(false)
 
   const categories = structureQuery.data?.categories ?? []
@@ -88,7 +88,7 @@ export function GradeStructureTab({ courseId }: { courseId: number }) {
                 return (
                   <GradeCategoryNode
                     key={cat.id}
-                    courseId={courseId}
+                    moduleId={moduleId}
                     category={cat}
                     childrenCategories={children}
                     items={catItems}
@@ -109,7 +109,7 @@ export function GradeStructureTab({ courseId }: { courseId: number }) {
       </p>
 
       <CategoryDialog
-        courseId={courseId}
+        moduleId={moduleId}
         parentCategoryId={null}
         open={createOpen}
         onOpenChange={setCreateOpen}

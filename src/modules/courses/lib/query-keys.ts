@@ -20,5 +20,6 @@ export const coursesKeys = {
     [...coursesRoot, "attendance", courseId, { date }] as const,
   attendanceHistory: (courseId: number) =>
     [...coursesRoot, "attendance-history", courseId] as const,
-  gradeStructure: (courseId: number) => [...coursesRoot, "grade-structure", courseId] as const,
+  modules: (courseId: number) => [...coursesRoot, "modules", courseId] as const,
+  gradeStructure: (moduleId: number) => [...coursesRoot, "grade-structure", moduleId] as const,
 }

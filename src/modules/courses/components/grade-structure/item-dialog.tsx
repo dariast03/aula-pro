@@ -21,7 +21,7 @@ import { useUpdateGradeItem } from "../../hooks/use-update-grade-item"
 import type { GradeItemRow } from "../../lib/api"
 
 interface ItemDialogProps {
-  courseId: number
+  moduleId: number
   gradeCategoryId: number
   item?: GradeItemRow | null
   open: boolean
@@ -29,7 +29,7 @@ interface ItemDialogProps {
 }
 
 export function ItemDialog({
-  courseId,
+  moduleId,
   gradeCategoryId,
   item,
   open,
@@ -39,8 +39,8 @@ export function ItemDialog({
   const [name, setName] = useState(item?.name ?? "")
   const [maxScore, setMaxScore] = useState(String(item?.maxScore ?? 100))
 
-  const createMutation = useCreateGradeItem(courseId)
-  const updateMutation = useUpdateGradeItem(courseId)
+  const createMutation = useCreateGradeItem(moduleId)
+  const updateMutation = useUpdateGradeItem(moduleId)
 
   useEffect(() => {
     if (open) {

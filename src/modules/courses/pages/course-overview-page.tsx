@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { CalendarCheckIcon, UsersIcon } from "lucide-react"
+import { CalendarCheckIcon, GraduationCapIcon, LayersIcon, UsersIcon } from "lucide-react"
 
 import { Card } from "@/components/ui/card"
 
@@ -43,7 +43,10 @@ export function CourseOverviewPage() {
   const openStudents = () =>
     void navigate({ to: "/courses/$courseId/students", params: { courseId } })
   const openAttendance = () =>
-    void navigate({ to: "/courses/$courseId/attendance", params: { courseId } })
+    void navigate({ to: "/attendance/calendar", search: { courseId: Number(courseId) } })
+  const openGrades = () => void navigate({ to: "/grades", search: { courseId: Number(courseId) } })
+  const openModules = () =>
+    void navigate({ to: "/courses/$courseId/modules", params: { courseId } })
 
   return (
     <div className="flex flex-col gap-4">
@@ -56,11 +59,23 @@ export function CourseOverviewPage() {
           title="Tomar asistencia"
           description={
             course && course.enrolledCount > 0
-              ? "Registra la asistencia de hoy"
+              ? "Registra la asistencia en el calendario"
               : "Matricula estudiantes para poder tomar asistencia"
           }
           icon={<CalendarCheckIcon className="size-5" />}
           onClick={openAttendance}
+        />
+        <ActionCard
+          title="Calificaciones"
+          description="Ver y cargar las notas de los módulos"
+          icon={<GraduationCapIcon className="size-5" />}
+          onClick={openGrades}
+        />
+        <ActionCard
+          title="Módulos"
+          description="Configura la estructura de notas por módulo"
+          icon={<LayersIcon className="size-5" />}
+          onClick={openModules}
         />
         <ActionCard
           title="Estudiantes"
@@ -73,10 +88,6 @@ export function CourseOverviewPage() {
           onClick={openStudents}
         />
       </div>
-
-      <p className="mt-2 text-xs text-muted-foreground">
-        Calificaciones y reportes estarán disponibles pronto.
-      </p>
     </div>
   )
 }

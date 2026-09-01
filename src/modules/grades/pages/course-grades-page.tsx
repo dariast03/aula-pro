@@ -12,6 +12,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { useCourseModules } from "@/modules/courses/hooks/use-course-modules"
 
 import { GradeSheet } from "../components/grade-sheet/grade-sheet"
 import { useGradeSheet } from "../hooks/use-grade-sheet"
@@ -19,17 +20,24 @@ import { useSaveGradeSheet } from "../hooks/use-save-grade-sheet"
 import { buildTree } from "../lib/tree"
 import { gradeKey } from "../lib/types"
 
+/**
+ * Página de planilla por curso (legacy): muestra la planilla del primer módulo
+ * del curso. La experiencia completa por módulo vive en /grades.
+ */
 export function CourseGradesPage() {
   const { courseId: courseIdParam } = useParams({ from: "/_admin/courses/$courseId" })
   const courseId = Number(courseIdParam)
 
-  const sheetQuery = useGradeSheet(courseId)
+  const modulesQuery = useCourseModules(courseId)
+  const firstModuleId = modulesQuery.data?.[0]?.id ?? 0
+
+  const sheetQuery = useGradeSheet(firstModuleId)
   const saveMutation = useSaveGradeSheet()
 
   const data = sheetQuery.data
   const roots = useMemo(() => (data ? buildTree(data.categories, data.items) : []), [data])
 
-  const stateKey = String(courseId)
+  const stateKey = String(firstModuleId)
   const [editState, setEditState] = useState<{
     key: string
     edits: Record<string, number | null>
@@ -46,7 +54,7 @@ export function CourseGradesPage() {
   }
 
   async function handleSave() {
-    if (!dirty) return
+    if (!dirty || firstModuleId === 0) return
     const upserts: Array<{ enrollmentId: number; gradeItemId: number; score: number }> = []
     const deletes: Array<{ enrollmentId: number; gradeItemId: number }> = []
     for (const [key, value] of Object.entries(edits)) {
@@ -59,7 +67,7 @@ export function CourseGradesPage() {
     }
 
     try {
-      await saveMutation.mutateAsync({ courseId, upserts, deletes })
+      await saveMutation.mutateAsync({ moduleId: firstModuleId, upserts, deletes })
       setEditState({ key: stateKey, edits: {} })
       toast.success(`Calificaciones guardadas (${upserts.length + deletes.length} cambios)`)
     } catch {
@@ -79,8 +87,7 @@ export function CourseGradesPage() {
             Planilla de calificaciones
           </h2>
           <p className="text-sm text-muted-foreground">
-            Ingresa las notas por indicador. Las subtotales y la nota final se calculan
-            automáticamente (SUM / AVERAGE).
+            Notas del primer módulo del curso. Usa Calificaciones en el menú para elegir el módulo.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -94,7 +101,7 @@ export function CourseGradesPage() {
         </div>
       </div>
 
-      {sheetQuery.isPending ? (
+      {modulesQuery.isPending || sheetQuery.isPending ? (
         <div className="h-64 animate-pulse rounded-md border bg-muted/30" />
       ) : !hasStructure ? (
         <Empty className="border">
@@ -104,7 +111,7 @@ export function CourseGradesPage() {
             </EmptyMedia>
             <EmptyTitle>Sin estructura de calificaciones</EmptyTitle>
             <EmptyDescription>
-              Este curso todavía no tiene categorías ni indicadores configurados.
+              Este módulo todavía no tiene categorías ni indicadores configurados.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent />

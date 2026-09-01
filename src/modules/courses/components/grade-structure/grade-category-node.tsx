@@ -43,7 +43,7 @@ import { GradeItemRow } from "./grade-item-row"
 import { ItemDialog } from "./item-dialog"
 
 interface GradeCategoryNodeProps {
-  courseId: number
+  moduleId: number
   category: GradeCategoryRow
   childrenCategories: GradeCategoryRow[]
   items: GradeItemRowType[]
@@ -53,7 +53,7 @@ interface GradeCategoryNodeProps {
 }
 
 export function GradeCategoryNode({
-  courseId,
+  moduleId,
   category,
   childrenCategories,
   items,
@@ -67,9 +67,9 @@ export function GradeCategoryNode({
   const [addItemOpen, setAddItemOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
 
-  const deleteMutation = useDeleteGradeCategory(courseId)
-  const reorderCats = useReorderGradeCategories(courseId)
-  const reorderItems = useReorderGradeItems(courseId)
+  const deleteMutation = useDeleteGradeCategory(moduleId)
+  const reorderCats = useReorderGradeCategories(moduleId)
+  const reorderItems = useReorderGradeItems(moduleId)
 
   const hasChildren = childrenCategories.length > 0 || items.length > 0
 
@@ -213,7 +213,7 @@ export function GradeCategoryNode({
                       return (
                         <GradeCategoryNode
                           key={child.id}
-                          courseId={courseId}
+                          moduleId={moduleId}
                           category={child}
                           childrenCategories={grandChildren}
                           items={childItems}
@@ -236,7 +236,7 @@ export function GradeCategoryNode({
                     className="flex flex-col gap-2"
                   >
                     {items.map((item) => (
-                      <GradeItemRow key={item.id} courseId={courseId} item={item} />
+                      <GradeItemRow key={item.id} moduleId={moduleId} item={item} />
                     ))}
                   </Sortable>
                 ) : null}
@@ -262,20 +262,20 @@ export function GradeCategoryNode({
       </SortableItem>
 
       <CategoryDialog
-        courseId={courseId}
+        moduleId={moduleId}
         parentCategoryId={category.id}
         open={addSubOpen}
         onOpenChange={setAddSubOpen}
       />
       <CategoryDialog
-        courseId={courseId}
+        moduleId={moduleId}
         parentCategoryId={category.parentCategoryId}
         category={category}
         open={editOpen}
         onOpenChange={setEditOpen}
       />
       <ItemDialog
-        courseId={courseId}
+        moduleId={moduleId}
         gradeCategoryId={category.id}
         open={addItemOpen}
         onOpenChange={setAddItemOpen}

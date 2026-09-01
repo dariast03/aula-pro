@@ -3,10 +3,10 @@ import { useQuery } from "@tanstack/react-query"
 import { listGradeSheet } from "../lib/api"
 import { gradeKeys } from "../lib/query-keys"
 
-export function useGradeSheet(courseId: number) {
+export function useGradeSheet(moduleId: number) {
   return useQuery({
-    queryKey: gradeKeys.sheet(courseId),
-    queryFn: () => listGradeSheet(courseId),
-    enabled: Number.isInteger(courseId) && courseId > 0,
+    queryKey: gradeKeys.sheet(moduleId),
+    queryFn: () => listGradeSheet(moduleId),
+    enabled: Number.isInteger(moduleId) && moduleId > 0,
   })
 }

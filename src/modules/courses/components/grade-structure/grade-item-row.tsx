@@ -14,10 +14,10 @@ import { useDeleteGradeItem } from "../../hooks/use-delete-grade-item"
 import type { GradeItemRow } from "../../lib/api"
 import { ItemDialog } from "./item-dialog"
 
-export function GradeItemRow({ courseId, item }: { courseId: number; item: GradeItemRow }) {
+export function GradeItemRow({ moduleId, item }: { moduleId: number; item: GradeItemRow }) {
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const deleteMutation = useDeleteGradeItem(courseId)
+  const deleteMutation = useDeleteGradeItem(moduleId)
 
   async function handleDelete() {
     try {
@@ -77,7 +77,7 @@ export function GradeItemRow({ courseId, item }: { courseId: number; item: Grade
         </div>
       </SortableItem>
       <ItemDialog
-        courseId={courseId}
+        moduleId={moduleId}
         gradeCategoryId={item.gradeCategoryId}
         item={item}
         open={editOpen}

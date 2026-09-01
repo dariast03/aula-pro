@@ -11,6 +11,7 @@ import {
   gradeCategories,
   gradeItems,
   grades,
+  modules,
   periods,
   students,
   tenants,
@@ -579,11 +580,116 @@ export async function listActiveAreas(): Promise<ActiveAreaRow[]> {
   })
 }
 
-// ─── Grade structure (categorías + items) ───────────────────────────────────
+// ─── Course modules ─────────────────────────────────────────────────────────
+
+export interface CourseModuleRow {
+  id: number
+  courseId: number
+  name: string
+  order: number
+  deletedAt: string | null
+  createdAt: string
+  categoryCount: number
+  itemCount: number
+}
+
+export async function listModules(courseId: number): Promise<CourseModuleRow[]> {
+  return runDb(async (db) => {
+    const moduleRows = await db
+      .select({
+        id: modules.id,
+        courseId: modules.courseId,
+        name: modules.name,
+        order: modules.order,
+        deletedAt: modules.deletedAt,
+        createdAt: modules.createdAt,
+      })
+      .from(modules)
+      .where(and(eq(modules.courseId, courseId), isNull(modules.deletedAt)))
+      .orderBy(asc(modules.order), asc(modules.id))
+
+    if (moduleRows.length === 0) return []
+
+    const moduleIds = moduleRows.map((m) => m.id)
+
+    const categoryRows = await db
+      .select({ moduleId: gradeCategories.moduleId })
+      .from(gradeCategories)
+      .where(inArray(gradeCategories.moduleId, moduleIds))
+    const itemRows = await db
+      .select({ moduleId: gradeItems.moduleId })
+      .from(gradeItems)
+      .where(inArray(gradeItems.moduleId, moduleIds))
+
+    const categoryCount = new Map<number, number>()
+    for (const row of categoryRows) {
+      categoryCount.set(row.moduleId, (categoryCount.get(row.moduleId) ?? 0) + 1)
+    }
+    const itemCount = new Map<number, number>()
+    for (const row of itemRows) {
+      itemCount.set(row.moduleId, (itemCount.get(row.moduleId) ?? 0) + 1)
+    }
+
+    return moduleRows.map((module) => ({
+      ...module,
+      categoryCount: categoryCount.get(module.id) ?? 0,
+      itemCount: itemCount.get(module.id) ?? 0,
+    }))
+  })
+}
+
+export async function createCourseModule(input: {
+  courseId: number
+  name: string
+}): Promise<number> {
+  return runDb(async (db) => {
+    const siblings = await db
+      .select({ order: modules.order })
+      .from(modules)
+      .where(and(eq(modules.courseId, input.courseId), isNull(modules.deletedAt)))
+      .orderBy(desc(modules.order))
+      .limit(1)
+    const nextOrder = (siblings[0]?.order ?? -1) + 1
+    const inserted = await db
+      .insert(modules)
+      .values({ courseId: input.courseId, name: input.name.trim(), order: nextOrder })
+      .returning({ id: modules.id })
+    const id = inserted[0]?.id
+    if (id === undefined) throw new Error("no se pudo crear el módulo")
+    return id
+  })
+}
+
+export async function updateCourseModule(id: number, name: string): Promise<void> {
+  await runDb(async (db) => {
+    await db.update(modules).set({ name: name.trim() }).where(eq(modules.id, id))
+  })
+}
+
+export async function deleteCourseModule(id: number): Promise<void> {
+  await runDb(async (db) => {
+    await db.update(modules).set({ deletedAt: new Date().toISOString() }).where(eq(modules.id, id))
+  })
+}
+
+export async function reorderModules(courseId: number, orderedIds: number[]): Promise<void> {
+  await runDb(async (db) => {
+    for (let index = 0; index < orderedIds.length; index += 1) {
+      const moduleId = orderedIds[index]
+      if (moduleId === undefined) continue
+      await db
+        .update(modules)
+        .set({ order: index })
+        .where(and(eq(modules.id, moduleId), eq(modules.courseId, courseId)))
+    }
+  })
+}
+
+// ─── Grade structure (categorías + items, por módulo) ──────────────────────
 
 export interface GradeCategoryRow {
   id: number
-  courseId: number
+  moduleId: number
   parentCategoryId: number | null
   name: string
   maxScore: number
@@ -593,7 +699,7 @@ export interface GradeCategoryRow {
 
 export interface GradeItemRow {
   id: number
-  courseId: number
+  moduleId: number
   gradeCategoryId: number
   name: string
   maxScore: number
@@ -605,12 +711,12 @@ export interface GradeStructure {
   items: GradeItemRow[]
 }
 
-export async function listGradeStructure(courseId: number): Promise<GradeStructure> {
+export async function listGradeStructure(moduleId: number): Promise<GradeStructure> {
   return runDb(async (db) => {
     const categories = await db
       .select({
         id: gradeCategories.id,
-        courseId: gradeCategories.courseId,
+        moduleId: gradeCategories.moduleId,
         parentCategoryId: gradeCategories.parentCategoryId,
         name: gradeCategories.name,
         maxScore: gradeCategories.maxScore,
@@ -618,20 +724,20 @@ export async function listGradeStructure(courseId: number): Promise<GradeStructu
         order: gradeCategories.order,
       })
       .from(gradeCategories)
-      .where(eq(gradeCategories.courseId, courseId))
+      .where(eq(gradeCategories.moduleId, moduleId))
       .orderBy(asc(gradeCategories.order), asc(gradeCategories.id))
 
     const items = await db
       .select({
         id: gradeItems.id,
-        courseId: gradeItems.courseId,
+        moduleId: gradeItems.moduleId,
         gradeCategoryId: gradeItems.gradeCategoryId,
         name: gradeItems.name,
         maxScore: gradeItems.maxScore,
         order: gradeItems.order,
       })
       .from(gradeItems)
-      .where(eq(gradeItems.courseId, courseId))
+      .where(eq(gradeItems.moduleId, moduleId))
       .orderBy(asc(gradeItems.order), asc(gradeItems.id))
 
     return { categories, items }
@@ -639,7 +745,7 @@ export async function listGradeStructure(courseId: number): Promise<GradeStructu
 }
 
 export async function createGradeCategory(input: {
-  courseId: number
+  moduleId: number
   parentCategoryId: number | null
   name: string
   maxScore: number
@@ -651,7 +757,7 @@ export async function createGradeCategory(input: {
       .from(gradeCategories)
       .where(
         and(
-          eq(gradeCategories.courseId, input.courseId),
+          eq(gradeCategories.moduleId, input.moduleId),
           input.parentCategoryId === null
             ? isNull(gradeCategories.parentCategoryId)
             : eq(gradeCategories.parentCategoryId, input.parentCategoryId)
@@ -663,7 +769,7 @@ export async function createGradeCategory(input: {
     const inserted = await db
       .insert(gradeCategories)
       .values({
-        courseId: input.courseId,
+        moduleId: input.moduleId,
         parentCategoryId: input.parentCategoryId,
         name: input.name.trim(),
         maxScore: input.maxScore,
@@ -735,7 +841,7 @@ export async function deleteGradeCategory(id: number): Promise<void> {
 }
 
 export async function reorderGradeCategories(input: {
-  courseId: number
+  moduleId: number
   parentCategoryId: number | null
   orderedIds: number[]
 }): Promise<void> {
@@ -749,7 +855,7 @@ export async function reorderGradeCategories(input: {
         .where(
           and(
             eq(gradeCategories.id, catId),
-            eq(gradeCategories.courseId, input.courseId),
+            eq(gradeCategories.moduleId, input.moduleId),
             input.parentCategoryId === null
               ? isNull(gradeCategories.parentCategoryId)
               : eq(gradeCategories.parentCategoryId, input.parentCategoryId)
@@ -760,7 +866,7 @@ export async function reorderGradeCategories(input: {
 }
 
 export async function createGradeItem(input: {
-  courseId: number
+  moduleId: number
   gradeCategoryId: number
   name: string
   maxScore: number
@@ -776,7 +882,7 @@ export async function createGradeItem(input: {
     const inserted = await db
       .insert(gradeItems)
       .values({
-        courseId: input.courseId,
+        moduleId: input.moduleId,
         gradeCategoryId: input.gradeCategoryId,
         name: input.name.trim(),
         maxScore: input.maxScore,

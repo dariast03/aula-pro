@@ -156,6 +156,27 @@ export const courses = sqliteTable(
 export type Course = typeof courses.$inferSelect
 export type NewCourse = typeof courses.$inferInsert
 
+export const modules = sqliteTable(
+  "module",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    courseId: integer("course_id")
+      .notNull()
+      .references(() => courses.id),
+    name: text("name").notNull(),
+    order: integer("order").notNull().default(0),
+    deletedAt: text("deleted_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("modules_course_idx").on(t.courseId),
+    uniqueIndex("modules_course_name_uq").on(t.courseId, t.name),
+  ]
+)
+
+export type Module = typeof modules.$inferSelect
+export type NewModule = typeof modules.$inferInsert
+
 export const students = sqliteTable(
   "student",
   {
@@ -273,9 +294,9 @@ export const gradeCategories = sqliteTable(
   "grade_category",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    courseId: integer("course_id")
+    moduleId: integer("module_id")
       .notNull()
-      .references(() => courses.id),
+      .references(() => modules.id),
     parentCategoryId: integer("parent_category_id").references(
       (): AnySQLiteColumn => gradeCategories.id
     ),
@@ -286,7 +307,7 @@ export const gradeCategories = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [
-    index("grade_categories_course_idx").on(t.courseId),
+    index("grade_categories_module_idx").on(t.moduleId),
     index("grade_categories_parent_idx").on(t.parentCategoryId),
   ]
 )
@@ -298,9 +319,9 @@ export const gradeItems = sqliteTable(
   "grade_item",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
-    courseId: integer("course_id")
+    moduleId: integer("module_id")
       .notNull()
-      .references(() => courses.id),
+      .references(() => modules.id),
     gradeCategoryId: integer("grade_category_id")
       .notNull()
       .references(() => gradeCategories.id),
@@ -310,7 +331,7 @@ export const gradeItems = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [
-    index("grade_items_course_idx").on(t.courseId),
+    index("grade_items_module_idx").on(t.moduleId),
     index("grade_items_category_idx").on(t.gradeCategoryId),
   ]
 )

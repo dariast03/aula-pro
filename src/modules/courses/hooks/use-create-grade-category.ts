@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { createGradeCategory } from "../lib/api"
 import { coursesKeys } from "../lib/query-keys"
 
-export function useCreateGradeCategory(courseId: number) {
+export function useCreateGradeCategory(moduleId: number) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: {
@@ -13,14 +13,14 @@ export function useCreateGradeCategory(courseId: number) {
       aggregationMethod: "AVERAGE" | "SUM"
     }) =>
       createGradeCategory({
-        courseId,
+        moduleId,
         parentCategoryId: input.parentCategoryId,
         name: input.name,
         maxScore: input.maxScore,
         aggregationMethod: input.aggregationMethod,
       }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: coursesKeys.gradeStructure(courseId) })
+      void queryClient.invalidateQueries({ queryKey: coursesKeys.gradeStructure(moduleId) })
     },
   })
 }

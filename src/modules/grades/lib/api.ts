@@ -1,19 +1,36 @@
 import { and, asc, eq, inArray } from "drizzle-orm"
 
 import { runDb } from "@/lib/db/run-db"
-import { enrollments, gradeCategories, gradeItems, grades, students } from "@/lib/db/schema"
+import {
+  enrollments,
+  gradeCategories,
+  gradeItems,
+  grades,
+  modules,
+  students,
+} from "@/lib/db/schema"
 import { compareStudentNames } from "@/modules/students/lib/name"
 
 import { gradeKey } from "./types"
 import type { GradeDelete, GradeRecords, GradeSheetData, GradeUpsert } from "./types"
 
 /**
- * Planilla de calificaciones del curso: matrícula + árbol de categorías/ítems +
- * notas existentes. Single-table queries con merge en JS (el plugin libsql pisa
- * columnas duplicadas en joins).
+ * Planilla de calificaciones de un módulo: matrícula del curso padre + árbol de
+ * categorías/ítems del módulo + notas existentes. Single-table queries con merge
+ * en JS (el plugin libsql pisa columnas duplicadas en joins).
  */
-export async function listGradeSheet(courseId: number): Promise<GradeSheetData> {
+export async function listGradeSheet(moduleId: number): Promise<GradeSheetData> {
   return runDb(async (db) => {
+    const moduleRows = await db
+      .select({ courseId: modules.courseId })
+      .from(modules)
+      .where(eq(modules.id, moduleId))
+      .limit(1)
+    const courseId = moduleRows[0]?.courseId
+    if (courseId === undefined) {
+      return { categories: [], items: [], roster: [], records: {} }
+    }
+
     const enrollmentRows = await db
       .select({ enrollmentId: enrollments.id, studentId: enrollments.studentId })
       .from(enrollments)
@@ -49,7 +66,7 @@ export async function listGradeSheet(courseId: number): Promise<GradeSheetData> 
         order: gradeCategories.order,
       })
       .from(gradeCategories)
-      .where(eq(gradeCategories.courseId, courseId))
+      .where(eq(gradeCategories.moduleId, moduleId))
       .orderBy(asc(gradeCategories.order))
 
     const itemRows = await db
@@ -61,7 +78,7 @@ export async function listGradeSheet(courseId: number): Promise<GradeSheetData> 
         order: gradeItems.order,
       })
       .from(gradeItems)
-      .where(eq(gradeItems.courseId, courseId))
+      .where(eq(gradeItems.moduleId, moduleId))
       .orderBy(asc(gradeItems.order))
 
     const gradeRows = await db

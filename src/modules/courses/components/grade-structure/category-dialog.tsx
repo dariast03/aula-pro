@@ -28,7 +28,7 @@ import { useUpdateGradeCategory } from "../../hooks/use-update-grade-category"
 import type { GradeCategoryRow } from "../../lib/api"
 
 interface CategoryDialogProps {
-  courseId: number
+  moduleId: number
   parentCategoryId: number | null
   category?: GradeCategoryRow | null
   open: boolean
@@ -36,7 +36,7 @@ interface CategoryDialogProps {
 }
 
 export function CategoryDialog({
-  courseId,
+  moduleId,
   parentCategoryId,
   category,
   open,
@@ -49,8 +49,8 @@ export function CategoryDialog({
     category?.aggregationMethod ?? "AVERAGE"
   )
 
-  const createMutation = useCreateGradeCategory(courseId)
-  const updateMutation = useUpdateGradeCategory(courseId)
+  const createMutation = useCreateGradeCategory(moduleId)
+  const updateMutation = useUpdateGradeCategory(moduleId)
 
   useEffect(() => {
     if (open) {

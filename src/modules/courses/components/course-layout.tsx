@@ -13,9 +13,7 @@ import { CourseDialogs } from "./course-dialogs"
 const NAV_ITEMS = [
   { label: "Resumen", to: (id: string) => `/courses/${id}` },
   { label: "Estudiantes", to: (id: string) => `/courses/${id}/students` },
-  { label: "Asistencia", to: (id: string) => `/courses/${id}/attendance` },
-  { label: "Calificaciones", to: (id: string) => `/courses/${id}/grades` },
-  { label: "Reportes", to: (id: string) => `/courses/${id}/reports` },
+  { label: "Módulos", to: (id: string) => `/courses/${id}/modules` },
   { label: "Ajustes", to: (id: string) => `/courses/${id}/settings` },
 ] as const
 

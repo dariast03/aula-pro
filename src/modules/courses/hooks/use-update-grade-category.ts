@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { updateGradeCategory } from "../lib/api"
 import { coursesKeys } from "../lib/query-keys"
 
-export function useUpdateGradeCategory(courseId: number) {
+export function useUpdateGradeCategory(moduleId: number) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: {
@@ -18,7 +18,7 @@ export function useUpdateGradeCategory(courseId: number) {
         aggregationMethod: input.aggregationMethod,
       }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: coursesKeys.gradeStructure(courseId) })
+      void queryClient.invalidateQueries({ queryKey: coursesKeys.gradeStructure(moduleId) })
     },
   })
 }

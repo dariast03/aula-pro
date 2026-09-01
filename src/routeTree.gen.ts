@@ -31,6 +31,8 @@ import { Route as AdminCoursesCourseIdGradesRouteImport } from './routes/_admin/
 import { Route as AdminCoursesCourseIdReportsRouteImport } from './routes/_admin/courses/$courseId/reports'
 import { Route as AdminCoursesCourseIdSettingsRouteImport } from './routes/_admin/courses/$courseId/settings'
 import { Route as AdminCoursesCourseIdStudentsRouteImport } from './routes/_admin/courses/$courseId/students'
+import { Route as AdminCoursesCourseIdModulesIndexRouteImport } from './routes/_admin/courses/$courseId/modules/index'
+import { Route as AdminCoursesCourseIdModulesModuleIdRouteImport } from './routes/_admin/courses/$courseId/modules/$moduleId'
 
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/_admin',
@@ -149,6 +151,18 @@ const AdminCoursesCourseIdStudentsRoute =
     path: '/students',
     getParentRoute: () => AdminCoursesCourseIdRouteRoute,
   } as any)
+const AdminCoursesCourseIdModulesIndexRoute =
+  AdminCoursesCourseIdModulesIndexRouteImport.update({
+    id: '/modules/',
+    path: '/modules/',
+    getParentRoute: () => AdminCoursesCourseIdRouteRoute,
+  } as any)
+const AdminCoursesCourseIdModulesModuleIdRoute =
+  AdminCoursesCourseIdModulesModuleIdRouteImport.update({
+    id: '/modules/$moduleId',
+    path: '/modules/$moduleId',
+    getParentRoute: () => AdminCoursesCourseIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AdminIndexRoute
@@ -172,6 +186,8 @@ export interface FileRoutesByFullPath {
   '/courses/$courseId/settings': typeof AdminCoursesCourseIdSettingsRoute
   '/courses/$courseId/students': typeof AdminCoursesCourseIdStudentsRoute
   '/courses/$courseId/': typeof AdminCoursesCourseIdIndexRoute
+  '/courses/$courseId/modules/$moduleId': typeof AdminCoursesCourseIdModulesModuleIdRoute
+  '/courses/$courseId/modules/': typeof AdminCoursesCourseIdModulesIndexRoute
 }
 export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
@@ -194,6 +210,8 @@ export interface FileRoutesByTo {
   '/courses/$courseId/settings': typeof AdminCoursesCourseIdSettingsRoute
   '/courses/$courseId/students': typeof AdminCoursesCourseIdStudentsRoute
   '/courses/$courseId': typeof AdminCoursesCourseIdIndexRoute
+  '/courses/$courseId/modules/$moduleId': typeof AdminCoursesCourseIdModulesModuleIdRoute
+  '/courses/$courseId/modules': typeof AdminCoursesCourseIdModulesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -219,6 +237,8 @@ export interface FileRoutesById {
   '/_admin/courses/$courseId/settings': typeof AdminCoursesCourseIdSettingsRoute
   '/_admin/courses/$courseId/students': typeof AdminCoursesCourseIdStudentsRoute
   '/_admin/courses/$courseId/': typeof AdminCoursesCourseIdIndexRoute
+  '/_admin/courses/$courseId/modules/$moduleId': typeof AdminCoursesCourseIdModulesModuleIdRoute
+  '/_admin/courses/$courseId/modules/': typeof AdminCoursesCourseIdModulesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -244,6 +264,8 @@ export interface FileRouteTypes {
     | '/courses/$courseId/settings'
     | '/courses/$courseId/students'
     | '/courses/$courseId/'
+    | '/courses/$courseId/modules/$moduleId'
+    | '/courses/$courseId/modules/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/onboarding'
@@ -266,6 +288,8 @@ export interface FileRouteTypes {
     | '/courses/$courseId/settings'
     | '/courses/$courseId/students'
     | '/courses/$courseId'
+    | '/courses/$courseId/modules/$moduleId'
+    | '/courses/$courseId/modules'
   id:
     | '__root__'
     | '/_admin'
@@ -290,6 +314,8 @@ export interface FileRouteTypes {
     | '/_admin/courses/$courseId/settings'
     | '/_admin/courses/$courseId/students'
     | '/_admin/courses/$courseId/'
+    | '/_admin/courses/$courseId/modules/$moduleId'
+    | '/_admin/courses/$courseId/modules/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -453,6 +479,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCoursesCourseIdStudentsRouteImport
       parentRoute: typeof AdminCoursesCourseIdRouteRoute
     }
+    '/_admin/courses/$courseId/modules/': {
+      id: '/_admin/courses/$courseId/modules/'
+      path: '/modules'
+      fullPath: '/courses/$courseId/modules/'
+      preLoaderRoute: typeof AdminCoursesCourseIdModulesIndexRouteImport
+      parentRoute: typeof AdminCoursesCourseIdRouteRoute
+    }
+    '/_admin/courses/$courseId/modules/$moduleId': {
+      id: '/_admin/courses/$courseId/modules/$moduleId'
+      path: '/modules/$moduleId'
+      fullPath: '/courses/$courseId/modules/$moduleId'
+      preLoaderRoute: typeof AdminCoursesCourseIdModulesModuleIdRouteImport
+      parentRoute: typeof AdminCoursesCourseIdRouteRoute
+    }
   }
 }
 
@@ -464,6 +504,8 @@ interface AdminCoursesCourseIdRouteRouteChildren {
   AdminCoursesCourseIdSettingsRoute: typeof AdminCoursesCourseIdSettingsRoute
   AdminCoursesCourseIdStudentsRoute: typeof AdminCoursesCourseIdStudentsRoute
   AdminCoursesCourseIdIndexRoute: typeof AdminCoursesCourseIdIndexRoute
+  AdminCoursesCourseIdModulesModuleIdRoute: typeof AdminCoursesCourseIdModulesModuleIdRoute
+  AdminCoursesCourseIdModulesIndexRoute: typeof AdminCoursesCourseIdModulesIndexRoute
 }
 
 const AdminCoursesCourseIdRouteRouteChildren: AdminCoursesCourseIdRouteRouteChildren =
@@ -475,6 +517,10 @@ const AdminCoursesCourseIdRouteRouteChildren: AdminCoursesCourseIdRouteRouteChil
     AdminCoursesCourseIdSettingsRoute: AdminCoursesCourseIdSettingsRoute,
     AdminCoursesCourseIdStudentsRoute: AdminCoursesCourseIdStudentsRoute,
     AdminCoursesCourseIdIndexRoute: AdminCoursesCourseIdIndexRoute,
+    AdminCoursesCourseIdModulesModuleIdRoute:
+      AdminCoursesCourseIdModulesModuleIdRoute,
+    AdminCoursesCourseIdModulesIndexRoute:
+      AdminCoursesCourseIdModulesIndexRoute,
   }
 
 const AdminCoursesCourseIdRouteRouteWithChildren =
