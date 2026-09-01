@@ -47,6 +47,7 @@ export async function listGradeSheet(moduleId: number): Promise<GradeSheetData> 
         firstName: students.firstName,
         lastName: students.lastName,
         motherLastName: students.motherLastName,
+        sex: students.sex,
       })
       .from(students)
       .where(
@@ -105,6 +106,7 @@ export async function listGradeSheet(moduleId: number): Promise<GradeSheetData> 
           firstName: student.firstName,
           lastName: student.lastName,
           motherLastName: student.motherLastName,
+          sex: student.sex,
         }
       })
       .filter((row) => row !== null)

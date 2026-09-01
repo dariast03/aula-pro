@@ -1,4 +1,5 @@
 import {
+  BarChart3Icon,
   ClipboardCheckIcon,
   DatabaseZapIcon,
   FileSpreadsheetIcon,
@@ -91,6 +92,23 @@ export const sidebarItems: NavGroup[] = [
         title: "Cursos",
         url: "/courses",
         icon: FolderIcon,
+      },
+      {
+        id: "reportes",
+        title: "Reportes",
+        icon: BarChart3Icon,
+        subItems: [
+          {
+            id: "reportes-calificaciones",
+            title: "Calificaciones",
+            url: "/reports/grades",
+          },
+          {
+            id: "reportes-asistencia",
+            title: "Asistencia",
+            url: "/reports/attendance",
+          },
+        ],
       },
       {
         id: "calificaciones",

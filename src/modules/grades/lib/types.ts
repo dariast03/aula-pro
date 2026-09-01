@@ -20,6 +20,7 @@ export interface GradeRosterRow {
   firstName: string
   lastName: string
   motherLastName: string | null
+  sex: string | null
 }
 
 /** `${enrollmentId}|${gradeItemId}` → score */

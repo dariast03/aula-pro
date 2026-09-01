@@ -20,6 +20,8 @@ import { Route as AdminAttendanceSettingsRouteImport } from './routes/_admin/att
 import { Route as AdminCoursesIndexRouteImport } from './routes/_admin/courses/index'
 import { Route as AdminCoursesCourseIdRouteRouteImport } from './routes/_admin/courses/$courseId/route'
 import { Route as AdminDbIndexRouteImport } from './routes/_admin/db/index'
+import { Route as AdminReportsAttendanceRouteImport } from './routes/_admin/reports/attendance'
+import { Route as AdminReportsGradesRouteImport } from './routes/_admin/reports/grades'
 import { Route as AdminSettingsIndexRouteImport } from './routes/_admin/settings/index'
 import { Route as AdminSettingsAttendanceRouteImport } from './routes/_admin/settings/attendance'
 import { Route as AdminSubjectsIndexRouteImport } from './routes/_admin/subjects/index'
@@ -87,6 +89,16 @@ const AdminCoursesCourseIdRouteRoute =
 const AdminDbIndexRoute = AdminDbIndexRouteImport.update({
   id: '/db/',
   path: '/db/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminReportsAttendanceRoute = AdminReportsAttendanceRouteImport.update({
+  id: '/reports/attendance',
+  path: '/reports/attendance',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminReportsGradesRoute = AdminReportsGradesRouteImport.update({
+  id: '/reports/grades',
+  path: '/reports/grades',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminSettingsIndexRoute = AdminSettingsIndexRouteImport.update({
@@ -173,6 +185,8 @@ export interface FileRoutesByFullPath {
   '/courses/$courseId': typeof AdminCoursesCourseIdRouteRouteWithChildren
   '/attendance/calendar': typeof AdminAttendanceCalendarRoute
   '/attendance/settings': typeof AdminAttendanceSettingsRoute
+  '/reports/attendance': typeof AdminReportsAttendanceRoute
+  '/reports/grades': typeof AdminReportsGradesRoute
   '/settings/attendance': typeof AdminSettingsAttendanceRoute
   '/subjects/$categoryId': typeof AdminSubjectsCategoryIdRoute
   '/courses/': typeof AdminCoursesIndexRoute
@@ -197,6 +211,8 @@ export interface FileRoutesByTo {
   '/': typeof AdminIndexRoute
   '/attendance/calendar': typeof AdminAttendanceCalendarRoute
   '/attendance/settings': typeof AdminAttendanceSettingsRoute
+  '/reports/attendance': typeof AdminReportsAttendanceRoute
+  '/reports/grades': typeof AdminReportsGradesRoute
   '/settings/attendance': typeof AdminSettingsAttendanceRoute
   '/subjects/$categoryId': typeof AdminSubjectsCategoryIdRoute
   '/courses': typeof AdminCoursesIndexRoute
@@ -224,6 +240,8 @@ export interface FileRoutesById {
   '/_admin/courses/$courseId': typeof AdminCoursesCourseIdRouteRouteWithChildren
   '/_admin/attendance/calendar': typeof AdminAttendanceCalendarRoute
   '/_admin/attendance/settings': typeof AdminAttendanceSettingsRoute
+  '/_admin/reports/attendance': typeof AdminReportsAttendanceRoute
+  '/_admin/reports/grades': typeof AdminReportsGradesRoute
   '/_admin/settings/attendance': typeof AdminSettingsAttendanceRoute
   '/_admin/subjects/$categoryId': typeof AdminSubjectsCategoryIdRoute
   '/_admin/courses/': typeof AdminCoursesIndexRoute
@@ -251,6 +269,8 @@ export interface FileRouteTypes {
     | '/courses/$courseId'
     | '/attendance/calendar'
     | '/attendance/settings'
+    | '/reports/attendance'
+    | '/reports/grades'
     | '/settings/attendance'
     | '/subjects/$categoryId'
     | '/courses/'
@@ -275,6 +295,8 @@ export interface FileRouteTypes {
     | '/'
     | '/attendance/calendar'
     | '/attendance/settings'
+    | '/reports/attendance'
+    | '/reports/grades'
     | '/settings/attendance'
     | '/subjects/$categoryId'
     | '/courses'
@@ -301,6 +323,8 @@ export interface FileRouteTypes {
     | '/_admin/courses/$courseId'
     | '/_admin/attendance/calendar'
     | '/_admin/attendance/settings'
+    | '/_admin/reports/attendance'
+    | '/_admin/reports/grades'
     | '/_admin/settings/attendance'
     | '/_admin/subjects/$categoryId'
     | '/_admin/courses/'
@@ -400,6 +424,20 @@ declare module '@tanstack/react-router' {
       path: '/db'
       fullPath: '/db/'
       preLoaderRoute: typeof AdminDbIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/_admin/reports/attendance': {
+      id: '/_admin/reports/attendance'
+      path: '/reports/attendance'
+      fullPath: '/reports/attendance'
+      preLoaderRoute: typeof AdminReportsAttendanceRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/_admin/reports/grades': {
+      id: '/_admin/reports/grades'
+      path: '/reports/grades'
+      fullPath: '/reports/grades'
+      preLoaderRoute: typeof AdminReportsGradesRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/_admin/settings/': {
@@ -536,6 +574,8 @@ interface AdminRouteRouteChildren {
   AdminCoursesCourseIdRouteRoute: typeof AdminCoursesCourseIdRouteRouteWithChildren
   AdminAttendanceCalendarRoute: typeof AdminAttendanceCalendarRoute
   AdminAttendanceSettingsRoute: typeof AdminAttendanceSettingsRoute
+  AdminReportsAttendanceRoute: typeof AdminReportsAttendanceRoute
+  AdminReportsGradesRoute: typeof AdminReportsGradesRoute
   AdminSettingsAttendanceRoute: typeof AdminSettingsAttendanceRoute
   AdminSubjectsCategoryIdRoute: typeof AdminSubjectsCategoryIdRoute
   AdminCoursesIndexRoute: typeof AdminCoursesIndexRoute
@@ -552,6 +592,8 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminCoursesCourseIdRouteRoute: AdminCoursesCourseIdRouteRouteWithChildren,
   AdminAttendanceCalendarRoute: AdminAttendanceCalendarRoute,
   AdminAttendanceSettingsRoute: AdminAttendanceSettingsRoute,
+  AdminReportsAttendanceRoute: AdminReportsAttendanceRoute,
+  AdminReportsGradesRoute: AdminReportsGradesRoute,
   AdminSettingsAttendanceRoute: AdminSettingsAttendanceRoute,
   AdminSubjectsCategoryIdRoute: AdminSubjectsCategoryIdRoute,
   AdminCoursesIndexRoute: AdminCoursesIndexRoute,
