@@ -25,19 +25,19 @@ import {
 export interface DemoSeedResult {
   userId: number
   tenantId: number
-  firstPeriodId: number
+  activePeriodId: number | null
 }
 
 const DEMO_TEACHER = {
-  name: "María Fernández",
-  email: "maria.demo@aula.pro",
+  name: "Mirta Tarifa Tarifa",
+  email: "mirta.demo@aula.pro",
 }
 
 const DEMO_INSTITUTION = {
-  name: "Instituto de Confección Textil Demo",
-  legalName: "Instituto de Confección Textil Demo",
-  address: "Av. Educación 123, La Paz",
-  directorName: "Lic. Carmen Rojas",
+  name: "Cea Tarija Adultos",
+  legalName: "Cea Tarija Adultos",
+  address: "B/Avaroa",
+  directorName: "Lic. Ilsen Torrejon Fuentes",
 }
 
 const DEMO_AREA_PARENT = "Confección Textil"
@@ -48,35 +48,180 @@ function buildDemoPeriods(year: number) {
     {
       name: `SEMESTRE I ${year}`,
       startDate: `${year}-02-01`,
-      endDate: `${year}-06-30`,
+      endDate: `${year}-07-31`,
     },
     {
       name: `SEMESTRE II ${year}`,
-      startDate: `${year}-07-01`,
-      endDate: `${year}-11-30`,
+      startDate: `${year}-08-01`,
+      endDate: `${year}-12-31`,
     },
   ]
 }
 
-async function createFaker() {
-  const { Faker, es } = await import("@faker-js/faker")
-  return new Faker({ locale: es })
+interface DemoStudent {
+  rude: string
+  documentNumber: string
+  firstName: string
+  lastName: string
+  motherLastName: string | null
 }
 
-function uniqueDocNumbers(faker: Awaited<ReturnType<typeof createFaker>>, count: number): string[] {
-  const set = new Set<string>()
-  while (set.size < count) {
-    set.add(faker.string.numeric({ length: 7, allowLeadingZeros: false }))
-  }
-  return [...set]
-}
-
-function uniqueRudes(faker: Awaited<ReturnType<typeof createFaker>>, count: number): string[] {
-  const set = new Set<string>()
-  while (set.size < count) {
-    set.add(`RUDE${faker.string.numeric({ length: 6, allowLeadingZeros: false })}`)
-  }
-  return [...set]
+/** Estudiantes reales de CEA Tarija Adultos, por nivel. */
+const DEMO_STUDENTS_BY_LEVEL: Record<string, DemoStudent[]> = {
+  Básico: [
+    {
+      rude: "813700012010975",
+      documentNumber: "10542036",
+      firstName: "OLINDA INES",
+      lastName: "CAYO",
+      motherLastName: "MOREJON",
+    },
+    {
+      rude: "8173007620071462",
+      documentNumber: "7188153",
+      firstName: "EMILY CARLA",
+      lastName: "COPA",
+      motherLastName: "CASTRO",
+    },
+    {
+      rude: "8169000920076A",
+      documentNumber: "7240077",
+      firstName: "YOVANA LEUCARIA",
+      lastName: "DURAN",
+      motherLastName: "SILBERA",
+    },
+    {
+      rude: "8173020120265107",
+      documentNumber: "7478440",
+      firstName: "FAVIOLA",
+      lastName: "FRANCO",
+      motherLastName: "FARFAN",
+    },
+    {
+      rude: "81730182200956",
+      documentNumber: "13628920",
+      firstName: "LUZ CAMILA",
+      lastName: "GUZMAN",
+      motherLastName: "CHAMBI",
+    },
+    {
+      rude: "817302012026699",
+      documentNumber: "7116782",
+      firstName: "CRISTINA",
+      lastName: "HEREDIA",
+      motherLastName: "ESPINDOLA",
+    },
+    {
+      rude: "8173020120265655",
+      documentNumber: "5041223",
+      firstName: "YOLANDA",
+      lastName: "RUIZ",
+      motherLastName: "TARRAGA",
+    },
+    {
+      rude: "8173001620103837",
+      documentNumber: "10706096",
+      firstName: "SIBELY ALEJANDRA",
+      lastName: "SOLIZ",
+      motherLastName: "VELASQUEZ",
+    },
+  ],
+  Auxiliar: [
+    {
+      rude: "817301012007158",
+      documentNumber: "10622244",
+      firstName: "ALEJANDRA LIMBANIA",
+      lastName: "BENITEZ",
+      motherLastName: "TEJERINA",
+    },
+    {
+      rude: "8173006720151006",
+      documentNumber: "13881068",
+      firstName: "ANGELA TERESA",
+      lastName: "CHUQUIMIA",
+      motherLastName: "CARI",
+    },
+    {
+      rude: "817301672009154",
+      documentNumber: "7535312",
+      firstName: "HILDA",
+      lastName: "CONDORI",
+      motherLastName: "IBARRA",
+    },
+    {
+      rude: "8173020120261960",
+      documentNumber: "3548099",
+      firstName: "PATRICIA NOEMI",
+      lastName: "MIRANDA",
+      motherLastName: "CLAURE",
+    },
+    {
+      rude: "817300812007922",
+      documentNumber: "10625387",
+      firstName: "ELFI DANIELA",
+      lastName: "SORUCO",
+      motherLastName: "SILVERA",
+    },
+    {
+      rude: "8173020120266128",
+      documentNumber: "7175837",
+      firstName: "GLORIA ROXANA",
+      lastName: "VELASQUEZ",
+      motherLastName: "CARDOZO",
+    },
+  ],
+  "Medio 1": [],
+  "Medio 2": [
+    {
+      rude: "8173018720102362",
+      documentNumber: "7217561",
+      firstName: "NANCY PATRICIA",
+      lastName: "VERGARA",
+      motherLastName: null,
+    },
+    {
+      rude: "81730201202563A",
+      documentNumber: "5619111",
+      firstName: "JUANITA",
+      lastName: "BECERRA",
+      motherLastName: "MUIBA",
+    },
+    {
+      rude: "8173019320132768",
+      documentNumber: "7120854",
+      firstName: "CARLA NINFA",
+      lastName: "CALLE",
+      motherLastName: "AGUILAR",
+    },
+    {
+      rude: "8173007920097464",
+      documentNumber: "7204603",
+      firstName: "ANA IZABEL",
+      lastName: "CASAZOLA",
+      motherLastName: "FERNANDEZ",
+    },
+    {
+      rude: "8173020120252571",
+      documentNumber: "6783662",
+      firstName: "LILIAN",
+      lastName: "GARCIA",
+      motherLastName: "RODRIGUEZ",
+    },
+    {
+      rude: "817300222008230",
+      documentNumber: "10626610",
+      firstName: "CECILIA CAROL",
+      lastName: "RAMOS",
+      motherLastName: "VARGAS",
+    },
+    {
+      rude: "8173005820075011",
+      documentNumber: "10640196",
+      firstName: "NAYELI",
+      lastName: "ROMERO",
+      motherLastName: "CHOQUE",
+    },
+  ],
 }
 
 type GradeAggregationMethod = "AVERAGE" | "SUM"
@@ -238,7 +383,6 @@ const GRADE_SCORE_BY_ITEM: Record<string, number> = {
 export async function seedDemoData(): Promise<DemoSeedResult> {
   const year = new Date().getFullYear()
   const demoPeriods = buildDemoPeriods(year)
-  const faker = await createFaker()
 
   return runDb(async (db) => {
     const insertedUsers = await db
@@ -283,8 +427,10 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
       if (periodId === undefined) throw new Error("no se pudo crear un período demo")
       insertedPeriods.push({ ...period, id: periodId })
     }
-    const firstPeriodId = insertedPeriods[0]?.id
-    if (firstPeriodId === undefined) throw new Error("no hay período inicial")
+    // Ya estamos en el segundo semestre del año: el período activo es el último
+    // (SEMESTRE II), y ahí es donde se registran cursos y estudiantes.
+    const activePeriodId = insertedPeriods[insertedPeriods.length - 1]?.id
+    if (activePeriodId === undefined) throw new Error("no hay período activo")
 
     await db
       .insert(enrollmentStatuses)
@@ -317,18 +463,18 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
       childIds.push({ id: childId, name: childName })
     }
 
-    const firstPeriod = insertedPeriods[0]
-    if (!firstPeriod) throw new Error("período demo faltante")
+    const activePeriod = insertedPeriods[insertedPeriods.length - 1]
+    if (!activePeriod) throw new Error("período activo faltante")
 
     const courseIds: number[] = []
     for (const child of childIds) {
-      const courseName = `${DEMO_AREA_PARENT} / ${child.name} / ${firstPeriod.name}`
+      const courseName = `${DEMO_AREA_PARENT} / ${child.name} / ${activePeriod.name}`
       const rows = await db
         .insert(courses)
         .values({
           tenantId,
           courseCategoryId: child.id,
-          periodId: firstPeriod.id,
+          periodId: activePeriod.id,
           name: courseName,
         })
         .returning({ id: courses.id })
@@ -337,35 +483,11 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
       courseIds.push(courseId)
     }
 
-    const studentsPerCourse = courseIds.map(() => faker.number.int({ min: 15, max: 30 }))
-    const totalStudents = studentsPerCourse.reduce((a, b) => a + b, 0)
-
-    const docNumbers = uniqueDocNumbers(faker, totalStudents)
-    const rudes = uniqueRudes(faker, totalStudents)
-
-    const insertedStudentIds: number[] = []
-    for (let i = 0; i < totalStudents; i += 1) {
-      const sex = faker.person.sexType()
-      const firstName = faker.person.firstName(sex)
-      const lastName = faker.person.lastName()
-      const motherLastName = faker.person.lastName()
-      const documentNumber = docNumbers[i]
-      const rude = rudes[i]
-      if (!documentNumber || !rude) continue
-      const rows = await db
-        .insert(students)
-        .values({
-          tenantId,
-          firstName,
-          lastName,
-          motherLastName,
-          documentNumber,
-          rude,
-          sex: sex === "male" ? "M" : "F",
-        })
-        .returning({ id: students.id })
-      const studentId = rows[0]?.id
-      if (studentId !== undefined) insertedStudentIds.push(studentId)
+    const courseIdByLevel = new Map<string, number>()
+    for (let index = 0; index < childIds.length; index += 1) {
+      const child = childIds[index]
+      const courseId = courseIds[index]
+      if (courseId !== undefined) courseIdByLevel.set(child.name, courseId)
     }
 
     const activoRows = await db
@@ -385,14 +507,24 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
     }
     if (activoId === undefined) throw new Error("no hay estado de inscripción Activo")
 
-    let studentIdx = 0
-    for (let courseIndex = 0; courseIndex < courseIds.length; courseIndex += 1) {
-      const courseId = courseIds[courseIndex]
+    for (const [levelName, specs] of Object.entries(DEMO_STUDENTS_BY_LEVEL)) {
+      const courseId = courseIdByLevel.get(levelName)
       if (courseId === undefined) continue
-      const count = studentsPerCourse[courseIndex] ?? 0
-      const picked = insertedStudentIds.slice(studentIdx, studentIdx + count)
-      studentIdx += count
-      for (const studentId of picked) {
+      for (const spec of specs) {
+        const rows = await db
+          .insert(students)
+          .values({
+            tenantId,
+            documentNumber: spec.documentNumber,
+            rude: spec.rude,
+            firstName: spec.firstName,
+            lastName: spec.lastName,
+            motherLastName: spec.motherLastName,
+            sex: "F",
+          })
+          .returning({ id: students.id })
+        const studentId = rows[0]?.id
+        if (studentId === undefined) continue
         await db
           .insert(enrollments)
           .values({ courseId, studentId, enrollmentStatusId: activoId })
@@ -404,7 +536,6 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
     // Cada curso tiene 5 módulos; cada módulo comparte el árbol de categorías
     // (SER/SABER/HACER/DECIDIR) pero con actividades de HACER propias.
     const MODULE_NAMES = ["Módulo 1", "Módulo 2", "Módulo 3", "Módulo 4", "Módulo 5"]
-    const firstCourseId = courseIds[0]
 
     const moduleIdsByCourse = new Map<number, number[]>()
     for (const courseId of courseIds) {
@@ -461,66 +592,41 @@ export async function seedDemoData(): Promise<DemoSeedResult> {
       return itemIdByKey
     }
 
-    const firstCourseModuleItemKeys = new Map<string, number>()
+    // Notas demo: las mismas 18 calificaciones para toda la planilla del módulo 1 del
+    // curso Auxiliar (donde está BENITEZ TEJERINA ALEJANDRA LIMBANIA, la de la foto).
+    const demoGradesCourseId = courseIdByLevel.get("Auxiliar") ?? courseIds[0]
+
+    const demoModuleItemKeys = new Map<string, number>()
     for (const courseId of courseIds) {
       const moduleIds = moduleIdsByCourse.get(courseId) ?? []
       for (let index = 0; index < moduleIds.length; index += 1) {
         const moduleId = moduleIds[index]
         if (moduleId === undefined) continue
         const itemIdByKey = await seedModuleStructure(moduleId, index)
-        if (courseId === firstCourseId && index === 0) {
-          for (const [key, id] of itemIdByKey) firstCourseModuleItemKeys.set(key, id)
+        if (courseId === demoGradesCourseId && index === 0) {
+          for (const [key, id] of itemIdByKey) demoModuleItemKeys.set(key, id)
         }
       }
     }
 
-    // Estudiante demo con los datos reales de la foto + notas en el primer módulo.
-    if (firstCourseId !== undefined) {
-      const benitezRows = await db
-        .insert(students)
-        .values({
-          tenantId,
-          firstName: "ALEJANDRA LIMBANIA",
-          lastName: "BENITEZ",
-          motherLastName: "TEJERINA",
-          documentNumber: uniqueDocNumbers(faker, 1)[0],
-          rude: uniqueRudes(faker, 1)[0],
-          sex: "F",
-        })
-        .returning({ id: students.id })
-      const benitezId = benitezRows[0]?.id
-
-      // Matriculados del primer curso (incluye a BENITEZ).
-      const enrollmentIds: number[] = []
-      if (benitezId !== undefined) {
-        const rows = await db
-          .insert(enrollments)
-          .values({ courseId: firstCourseId, studentId: benitezId, enrollmentStatusId: activoId })
-          .onConflictDoNothing({ target: [enrollments.studentId, enrollments.courseId] })
-          .returning({ id: enrollments.id })
-        if (rows[0]?.id !== undefined) enrollmentIds.push(rows[0].id)
-      }
-      const existingEnrollments = await db
+    if (demoGradesCourseId !== undefined) {
+      const enrollmentRows = await db
         .select({ id: enrollments.id })
         .from(enrollments)
-        .where(eq(enrollments.courseId, firstCourseId))
-      for (const row of existingEnrollments) {
-        if (!enrollmentIds.includes(row.id)) enrollmentIds.push(row.id)
-      }
+        .where(eq(enrollments.courseId, demoGradesCourseId))
 
-      // Notas demo: las mismas 18 calificaciones para toda la planilla del módulo 1.
-      for (const enrollmentId of enrollmentIds) {
+      for (const row of enrollmentRows) {
         for (const [itemKey, score] of Object.entries(GRADE_SCORE_BY_ITEM)) {
-          const gradeItemId = firstCourseModuleItemKeys.get(itemKey)
+          const gradeItemId = demoModuleItemKeys.get(itemKey)
           if (gradeItemId === undefined) continue
           await db
             .insert(grades)
-            .values({ enrollmentId, gradeItemId, score })
+            .values({ enrollmentId: row.id, gradeItemId, score })
             .onConflictDoNothing({ target: [grades.enrollmentId, grades.gradeItemId] })
         }
       }
     }
 
-    return { userId, tenantId, firstPeriodId }
+    return { userId, tenantId, activePeriodId }
   })
 }

@@ -63,7 +63,7 @@ export function OnboardingPage() {
       const session = useSessionStore.getState()
       session.setUser(result.userId)
       session.setTenantId(result.tenantId)
-      session.setActivePeriodId(result.firstPeriodId)
+      session.setActivePeriodId(result.activePeriodId)
       await queryClient.invalidateQueries({ queryKey: sharedKeys.onboardingStatus })
       void navigate({ to: "/" })
       toast.success("Modo demostración listo")
